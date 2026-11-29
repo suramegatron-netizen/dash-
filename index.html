@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="icon.png">
 <link id="sp-img" rel="apple-touch-startup-image" media="screen and (device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash-dark.png">
 
-<script>window.APP_VER='1795951874';(function(){var r=document.documentElement;try{if(Date.now()-(+sessionStorage.getItem('kc-unl')||0)>300000)r.classList.add('lk-on');}catch(e){r.classList.add('lk-on');}})();(function(){var r=document.documentElement;r.setAttribute('data-calm','');try{var L=JSON.parse(localStorage.getItem('kc-look')||'null');if(L)['font','bg','pat','date','hov','fly','xhov','open','ico'].forEach(function(k){if(typeof L[k]==='string'&&/^[a-z0-9]{1,12}$/.test(L[k]))r.setAttribute('data-'+k,L[k]);});}catch(e){}})()</script>
+<script>window.APP_VER='1795953815';(function(){var r=document.documentElement;try{if(Date.now()-(+sessionStorage.getItem('kc-unl')||0)>300000)r.classList.add('lk-on');}catch(e){r.classList.add('lk-on');}})();(function(){var r=document.documentElement;r.setAttribute('data-calm','');try{var L=JSON.parse(localStorage.getItem('kc-look')||'null');if(L)['font','bg','pat','date','hov','fly','xhov','open','ico'].forEach(function(k){if(typeof L[k]==='string'&&/^[a-z0-9]{1,12}$/.test(L[k]))r.setAttribute('data-'+k,L[k]);});}catch(e){}})()</script>
 <script>(function(){var r=document.documentElement,sa=navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone),(display-mode: fullscreen),(display-mode: minimal-ui)').matches)||/[#&]k=/.test(location.hash)||/[?&]splash/.test(location.search);if(!sa)return;var pt=function(dt){var h=dt.getHours();return (h>=5&&h<17)?'light':'dark';},th=pt(new Date());try{var man=localStorage.getItem('kc-theme'),at=+localStorage.getItem('kc-theme-at')||0;if((man==='light'||man==='dark')&&at&&pt(new Date(at))===th)th=man;}catch(e){}if(!r.getAttribute('data-theme'))r.setAttribute('data-theme',th);r.classList.add('sp-on');var li=document.getElementById('sp-img');if(li)li.setAttribute('href','splash-'+th+'.png');})()</script>
 <style>:root.lk-on body>*:not(#lock):not(#splash):not(.scene):not(script):not(svg){visibility:hidden!important}:root.sp-on .shell,:root.sp-on .scene,:root.sp-on .bottomrail{visibility:hidden!important}:root.sp-on{background:#090b12}:root.sp-on[data-theme="light"]{background:#eef0f5}</style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Onest:wght@400;500;600;700&family=Nunito:wght@400;500;600;700;800&display=swap">
@@ -3409,6 +3409,11 @@ function f2ParseStmt(L){var T=L.join('\n'),r={bank:'',from:'',to:'',ops:[],bal:n
     var R=new RegExp('^(\\d\\d\\.\\d\\d\\.\\d{4})\\s+(\\d\\d\\.\\d\\d\\.\\d{4})\\s+([+\\-−]?)'+F2AM+'\\s*₽\\s+[+\\-−]?'+F2AM+'\\s*₽\\s*(.*)$');
     for(var i=0;i<L.length;i++){m=R.exec(L[i]);if(!m)continue;var desc=(m[6]||'').replace(/\s+\d{4}$/,'');var nx=L[i+1]||'',m2=/^\d\d:\d\d\s+\d\d:\d\d\s*(.*)$/.exec(nx);if(m2&&m2[1])desc+=' '+m2[1].replace(/\s+\d{4}$/,'');
       r.ops.push({d:f2Dk(m[1]),sum:f2Num(m[4]),dir:(m[3]==='-'||m[3]==='−')?'out':'in',desc:desc.trim()});}}
+  else if(/Банк Точка|ТОЧКА/i.test(T)&&/Выписка по сч[её]ту/i.test(T)){r.bank='tc';
+    m=/с (\d\d\.\d\d\.\d{4}) по (\d\d\.\d\d\.\d{4})/.exec(T);if(m){r.from=f2Dk(m[1]);r.to=f2Dk(m[2]);}
+    for(var h=0;h<L.length;h++){if(!/Входящий остаток/.test(L[h])||!/Исходящий остаток/.test(L[h]))continue;var cs=String(L[h+1]||'').split(/\s{3,}/),nv=function(x){x=String(x||'').trim();return !x||/^[—–-]$/.test(x)?0:f2Num(x)};
+      if(cs.length>=5&&/^\d+$/.test(cs[0].trim())){r.nOps=+cs[0];var ov=nv(cs[4]);if(isFinite(ov))r.bal={d:r.to,v:ov,kind:'end'};}break;}
+    if(!r.nOps&&/Нет операций за выбранный период/i.test(T))r.nOps=0;}
   else if(/Сбер/i.test(T)&&/Расшифровка операций/i.test(T)){r.bank='sb';
     m=/За период (\d\d\.\d\d\.\d{4})\s*[—–-]\s*(\d\d\.\d\d\.\d{4})/.exec(T);if(m){r.from=f2Dk(m[1]);r.to=f2Dk(m[2]);}
     var R1=new RegExp('^(\\d\\d\\.\\d\\d\\.\\d{4})\\s+(\\d\\d:\\d\\d)\\s+(.+?)\\s+(\\+?)'+F2AM+'(?:\\s|$)'),R2=/^(\d\d\.\d\d\.\d{4})\s+(?:\d{3,8}\s+)?(.*)$/;
@@ -3431,9 +3436,9 @@ var F2GENW=['договора','договор','договору','догово
 function f2GenKey(k){if(!k||/^tel/.test(k))return false;return String(k).split(' ').every(function(w){return F2GENW.indexOf(w)>=0});}
 function f2MemOk(key,k,bo){if(!key||(bo&&bo.ret))return false;if(f2GenKey(key))return false;if(k==='skip'&&/^tel/.test(key))return false;return true;}
 function f2JKey(s){var ph=String(s||'').replace(/[\s()\-]/g,'').match(/(?:\+7|8)(\d{10})/);if(ph)return 'tel'+ph[1];var w=String(s||'').toLowerCase().replace(/[0-9*_#№.,:;()+\-]+/g,' ').split(/\s+/).filter(function(x){return x&&['оплата','в','на','от','из','по','через','перевод','rus','moscow','без','ндс','системы','систему','быстрых','платежей','операция','счету','сбп','внешний','номеру','телефона','зачисление','списание','покупка','карте','карты','перевода','входящий','исходящий'].indexOf(x)<0&&x.length>1});return w.slice(0,2).join(' ');}
-function f2GuessAcc(bank,cr,usedA){usedA=usedA||{};var A=fAccs(),re=bank==='tb'?/т-|т |тиньк|tbank|т‑|платин/i:bank==='sb'?/сбер/i:/альф/i,L=A.filter(function(a){return re.test(a.title||'')});
+function f2GuessAcc(bank,cr,usedA){usedA=usedA||{};var A=fAccs(),re=bank==='tc'?/точк/i:bank==='tb'?/т-|т |тиньк|tbank|т‑|платин/i:bank==='sb'?/сбер/i:/альф/i,L=A.filter(function(a){return re.test(a.title||'')});
   if(!L.length)return (A[0]||{}).id;var wc=cr||bank==='tb',pref=L.filter(function(a){return (a.type==='credit')===wc}),fr=function(l){return l.filter(function(a){return !usedA[a.id]})};return ((fr(pref)[0]||fr(L)[0]||pref[0]||L[0])||{}).id;}
-function f2OtherAcc(desc,A){if(!/перевод/i.test(desc||''))return '';var M=[[/alfa|альф/i,/альф/i],[/t-bank|tbank|тбанк|т-банк|tinkoff|тиньк/i,/т-|тиньк|платин/i],[/sber|сбер/i,/сбер/i]];
+function f2OtherAcc(desc,A){if(!/перевод/i.test(desc||''))return '';var M=[[/tochka|точк/i,/точк/i],[/alfa|альф/i,/альф/i],[/t-bank|tbank|тбанк|т-банк|tinkoff|тиньк/i,/т-|тиньк|платин/i],[/sber|сбер/i,/сбер/i]];
   for(var i=0;i<M.length;i++)if(M[i][0].test(desc)){var a=fAccs().filter(function(x){return x.id!==A&&M[i][1].test(x.title||'')}).sort(function(p,q){return (p.type==='credit')-(q.type==='credit')});if(a.length)return a[0].id;}return '';}
 function f2DayDiff(a,b){return Math.round((pdk(a)-pdk(b))/864e5)}
 function f2Match(st,A){var lo=addK(st.from||st.ops.reduce(function(m,o){return o.d<m?o.d:m},'9999'),-3),hi=addK(st.to||todayKey(),3);
@@ -3507,7 +3512,7 @@ function f2ImpStartOld(){var inp=document.createElement('input');inp.type='file'
     .then(function(SS){if(SS.some(function(s){return s.bad&&/load/.test((s.err&&s.err.message)||'')})){toast('Не загрузился модуль чтения PDF. Проверь интернет и попробуй ещё раз.');return;}
       var ok=SS.filter(function(s){return !s.bad&&s.bank&&(s.ops.length||s.bal)}),bad=SS.filter(function(s){return ok.indexOf(s)<0});
       if(!ok.length){toast(SS.length>1?'Не узнал ни одной выписки. Пока понимаю Т-Банк, Сбер и Альфу.':'Не узнал формат выписки. Пока понимаю Т-Банк, Сбер и Альфу.');return;}
-      var BNm={tb:'Т-Банк',sb:'Сбер',al:'Альфа'},usedA={},many=ok.length>1;
+      var BNm={tb:'Т-Банк',sb:'Сбер',al:'Альфа',tc:'Точка'},usedA={},many=ok.length>1;
       var fields=ok.map(function(st,i){var g=f2GuessAcc(st.bank,st.cr,usedA);usedA[g]=1;return {k:'a'+i,type:'select',value:g,opts:fAccs().map(function(a){return [a.id,(many?(i+1)+') ':'')+'Счёт: '+a.title]})}});
       var txt=ok.map(function(st,i){return (many?(i+1)+') ':'')+BNm[st.bank]+(st.from?' '+ddmm(st.from)+'–'+ddmm(st.to):'')+', операций: '+st.ops.length}).join('. ')+'.'+(bad.length?' Не прочитал: '+bad.map(function(s){return s.name}).join(', ')+'.':'')+(many?' Проверь, какой файл к какому счёту.':' Выбери, по какому счёту она.');
       fForm({title:many?'Выписки: '+ok.length:'Выписка: '+BNm[ok[0].bank],text:txt,fields:fields,ok:'Сверить',save:function(r){var by={};
@@ -3670,7 +3675,7 @@ function f2ImpDlg(LS){F2GS=[];var jm=fset().jmap||{},C=f2SmartCtx(),used={},skip
     fSetSave({jmap:mem});
     LS.forEach(function(x){var a1=S.fin.acc[x.A],target=null,D=todayKey(),cb=d.querySelector('[data-ibal="'+x.si+'"]'),mi=d.querySelector('[data-ibalm="'+x.si+'"]');
       if(cb&&cb.checked&&x.bv!=null){target=x.bv;D=x.st.bal.d;}else if(mi&&mi.value.trim()!==''&&isFinite(+mi.value.replace(/\s/g,'').replace(',','.'))){var mv=+mi.value.replace(/\s/g,'').replace(',','.');target=x.cr?-Math.abs(mv):mv;D=todayKey();}
-      var cf=x.st.from||x.st.ops.reduce(function(m,o){return o.d<m?o.d:m},'9999'),ct=x.st.to||x.st.ops.reduce(function(m,o){return o.d>m?o.d:m},''),cv=(a1&&x.st.ops.length&&cf<='9999'&&ct)?{cov:covAdd(a1.cov,cf,ct)}:{};
+      var cf=x.st.from||x.st.ops.reduce(function(m,o){return o.d<m?o.d:m},'9999'),ct=x.st.to||x.st.ops.reduce(function(m,o){return o.d>m?o.d:m},''),cv=(a1&&(x.st.ops.length||(x.st.from&&x.st.to))&&cf<'9999'&&ct)?{cov:covAdd(a1.cov,cf,ct)}:{};
       if(target!=null&&a1){var now=accBal(a1)+(target-accBalAt(a1,D)),yk=addK(todayKey(),-1);fSave('acc',Object.assign({},a1,x.cr?{debt:Math.max(0,Math.round(-now*100)/100),bal:0,intPend:0}:{bal:Math.round(now*100)/100},cv,{asOf:Math.max(Date.now(),T0+sq)+5,balD:D<yk?D:yk,updated:Date.now()}));n.acc++;}
       else if(a1&&cv.cov)fSave('acc',Object.assign({},a1,cv,{updated:Date.now()}));});
     LS.forEach(function(x){var ids=(x.st.ids||[]),a2=S.fin.acc[x.A];if(!a2||!ids.length)return;var u=(a2.ids||[]).slice();ids.forEach(function(q){if(u.indexOf(q)<0)u.push(q)});if(u.length!==(a2.ids||[]).length)fSave('acc',Object.assign({},a2,{ids:u}));});
@@ -3925,12 +3930,14 @@ $('#fin').addEventListener('input',function(e){var el=e.target;if(!el.matches||!
 
 
 /* ================= v153: меню «Сверка с банком» ================= */
-var F2SV={},F2SE={},F2GS=[],F2BN={tb:'Т-Банк',sb:'Сбер',al:'Альфа'};
+var F2SV={},F2SE={},F2GS=[],F2BN={tb:'Т-Банк',sb:'Сбер',al:'Альфа',tc:'Точка'};
 function f2ExpAcc(){var ok=function(id){var A=id&&S.fin.acc[id];return !!(A&&!A.closed&&!A.deleted)},a=fset().expAcc;if(ok(a))return a;var last=null;fOps().forEach(function(o){if((o.kind==='exp'||o.kind==='pay')&&!o.base&&ok(o.acc)&&(!last||(o.ts||0)>(last.ts||0)))last=o;});return last?last.acc:mainAcc();}
-function f2AccBank(a){var t=String(a.title||'');return /сбер/i.test(t)?'sb':/альф/i.test(t)?'al':/т-|т‑|тиньк|tbank|т-банк|платин/i.test(t)?'tb':'';}
-function f2SvCheck(a,st){if(st.bad||!st.bank)return {err:'Не узнал формат файла. Пока читаю выписки Т-Банка, Сбера и Альфы в PDF.'};
+function f2AccBank(a){var t=String(a.title||'');return /точк/i.test(t)?'tc':/сбер/i.test(t)?'sb':/альф/i.test(t)?'al':/т-|т‑|тиньк|tbank|т-банк|платин/i.test(t)?'tb':'';}
+function f2SvCheck(a,st){if(st.bad||!st.bank)return {err:'Не узнал формат файла. Пока читаю выписки Т-Банка, Сбера, Альфы и Точки в PDF.'};
+  if(st.bank==='tc'&&st.nOps>0)return {err:'В выписке Точки есть операции, а их строки дашборд пока не читает. Отправь этот файл Claude, он научит.'};
   if(!st.ops.length&&!st.bal)return {err:'В файле не нашёл ни операций, ни остатка.'};
-  var eb=f2AccBank(a);if(eb&&st.bank!==eb)return {err:'Это выписка '+(st.bank==='sb'?'Сбера':st.bank==='al'?'Альфы':'Т-Банка')+', а счёт «'+a.title+'» в '+(eb==='sb'?'Сбере':eb==='al'?'Альфе':'Т-Банке')+'.'};
+  var BG={sb:'Сбера',al:'Альфы',tb:'Т-Банка',tc:'Точки'},BP={sb:'Сбере',al:'Альфе',tb:'Т-Банке',tc:'Точке'};
+  var eb=f2AccBank(a);if(eb&&st.bank!==eb)return {err:'Это выписка '+BG[st.bank]+', а счёт «'+a.title+'» в '+BP[eb]+'.'};
   var ids=st.ids||[],fmt=function(L){return L.map(function(q){return '…'+q.replace(/^[*ds]/,'').slice(-4)}).join(', ')};
   if(ids.length){var other=fAccs().filter(function(z){return z.id!==a.id&&(z.ids||[]).some(function(q){return ids.indexOf(q)>=0})})[0];if(other)return {err:'Это выписка счёта «'+other.title+'» ('+fmt(ids)+'), а не «'+a.title+'».'};
     if((a.ids||[]).length&&!(a.ids||[]).some(function(q){return ids.indexOf(q)>=0}))return {err:'Номер карты или счёта в выписке ('+fmt(ids)+') не тот, что у «'+a.title+'» ('+fmt(a.ids)+').'};}
