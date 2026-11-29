@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="icon.png">
 <link id="sp-img" rel="apple-touch-startup-image" media="screen and (device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash-dark.png">
 
-<script>window.APP_VER='1795946046';(function(){var r=document.documentElement;try{if(Date.now()-(+sessionStorage.getItem('kc-unl')||0)>300000)r.classList.add('lk-on');}catch(e){r.classList.add('lk-on');}})();(function(){var r=document.documentElement;r.setAttribute('data-calm','');try{var L=JSON.parse(localStorage.getItem('kc-look')||'null');if(L)['font','bg','pat','date','hov','fly','xhov','open','ico'].forEach(function(k){if(typeof L[k]==='string'&&/^[a-z0-9]{1,12}$/.test(L[k]))r.setAttribute('data-'+k,L[k]);});}catch(e){}})()</script>
+<script>window.APP_VER='1795951175';(function(){var r=document.documentElement;try{if(Date.now()-(+sessionStorage.getItem('kc-unl')||0)>300000)r.classList.add('lk-on');}catch(e){r.classList.add('lk-on');}})();(function(){var r=document.documentElement;r.setAttribute('data-calm','');try{var L=JSON.parse(localStorage.getItem('kc-look')||'null');if(L)['font','bg','pat','date','hov','fly','xhov','open','ico'].forEach(function(k){if(typeof L[k]==='string'&&/^[a-z0-9]{1,12}$/.test(L[k]))r.setAttribute('data-'+k,L[k]);});}catch(e){}})()</script>
 <script>(function(){var r=document.documentElement,sa=navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone),(display-mode: fullscreen),(display-mode: minimal-ui)').matches)||/[#&]k=/.test(location.hash)||/[?&]splash/.test(location.search);if(!sa)return;var pt=function(dt){var h=dt.getHours();return (h>=5&&h<17)?'light':'dark';},th=pt(new Date());try{var man=localStorage.getItem('kc-theme'),at=+localStorage.getItem('kc-theme-at')||0;if((man==='light'||man==='dark')&&at&&pt(new Date(at))===th)th=man;}catch(e){}if(!r.getAttribute('data-theme'))r.setAttribute('data-theme',th);r.classList.add('sp-on');var li=document.getElementById('sp-img');if(li)li.setAttribute('href','splash-'+th+'.png');})()</script>
 <style>:root.lk-on body>*:not(#lock):not(#splash):not(.scene):not(script):not(svg){visibility:hidden!important}:root.sp-on .shell,:root.sp-on .scene,:root.sp-on .bottomrail{visibility:hidden!important}:root.sp-on{background:#090b12}:root.sp-on[data-theme="light"]{background:#eef0f5}</style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Onest:wght@400;500;600;700&family=Nunito:wght@400;500;600;700;800&display=swap">
@@ -1103,6 +1103,14 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adju
 .f2ir .small{flex-basis:100%;margin-top:2px}
 .f2ic{cursor:pointer;align-items:center}
 .f2ic input{width:18px;height:18px;flex:none;accent-color:var(--ink)}
+#fdlg .f2ic input[type=checkbox],.f2ic input[type=checkbox]{-webkit-appearance:none;appearance:none;box-sizing:border-box;width:20px;height:20px;min-width:20px;min-height:0;padding:0;flex:0 0 20px;margin:0;border:1.5px solid var(--ink-muted);border-radius:6px;background:transparent;display:inline-grid;place-content:center;align-self:center;cursor:pointer;transition:background .15s,border-color .15s}
+.f2ic input[type=checkbox]::after{content:'';width:10px;height:5px;border:2px solid var(--bg-000,#fff);border-top:0;border-right:0;transform:translateY(-1px) rotate(-45deg);opacity:0}
+#fdlg .f2ic input[type=checkbox]:checked,.f2ic input[type=checkbox]:checked{background:var(--ink);border-color:var(--ink)}
+.f2ic input[type=checkbox]:checked::after{opacity:1}
+.f2ic input[type=checkbox]:disabled{opacity:.35}
+.f2xpl{margin:-2px 0 8px 30px;padding:8px 10px;border-radius:10px;background:var(--bg-100,rgba(127,127,127,.06));font-size:12.5px;line-height:1.45;color:var(--ink-muted)}
+.f2xpl.q{color:var(--wait,var(--ink-muted))}
+.f2in .f2xpl,.f2iprot+.f2xpl{margin-left:0}
 .f2ic em{font-style:normal;font-size:12.5px;color:var(--ink-muted);white-space:nowrap}
 .f2in{padding:6px 10px 10px;border-radius:14px;background:var(--glass);border:1px solid var(--glass-border)}
 .f2ig{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
@@ -1763,7 +1771,8 @@ function taskSetState(t,state){var n=Object.assign({},t,{state:state,updated:Dat
 function undoRecent(dir,title){var d=realKey(),doc=S.events[d];if(!doc)return false;var items=doc.items||[],i=items.length-1;for(;i>=0;i--){var e=items[i];if(e.dir===dir&&e.title===title){if((e.kind==='done'||e.kind==='wait')&&Date.now()-e.ts<=20*60000){eventDel(d,e.ts);return true;}return false;}}return false;}
 function histList(dir,days){var out=[],from=key(addDays(now(),-(days||7)));Object.keys(S.events).forEach(function(d){if(d<from)return;(S.events[d].items||[]).forEach(function(e){if(e.dir===dir&&(e.kind==='done'||e.kind==='wait'||e.kind==='office'||e.kind==='class'))out.push(Object.assign({d:d},e));});});return out.sort(function(a,b){return a.d<b.d?1:a.d>b.d?-1:b.ts-a.ts});}
 function lessonPatch(d,ts,patch){var doc=S.events[d];if(!doc)return;var items=doc.items.map(function(e){return e.ts===ts?Object.assign({},e,patch):e});S.events[d]={d:d,items:items};renderAll();dbSet('events/'+d,{d:d,items:items}).catch(function(e){toast('Не сохранилось: '+(e.code||'ошибка'))});}
-function lessonGot(d,ts){var e=((S.events[d]||{}).items||[]).filter(function(x){return x.ts===ts})[0];if(!e)return;fForm({title:'Оплата получена: '+(e.title||'Занятие'),text:'Занятие '+d.slice(8,10)+'.'+d.slice(5,7)+'. Укажи, куда и когда пришли деньги.',fields:[{k:'sum',type:'number',label:'Сумма, ₽',unit:'₽',value:+e.sum||0},{k:'acc',type:'select',value:incAcc(),opts:accOptsInc()},{k:'pd',type:'date',label:'Дата оплаты',value:todayKey()}],ok:'Сохранить',
+function pupilAcc(n){var best=null,bd='';n=String(n||'').replace(/\s*·.*$/,'').trim().toLowerCase();if(n)Object.keys(S.events||{}).forEach(function(d){((S.events[d]||{}).items||[]).forEach(function(e){if(e.kind!=='lesson'||e.unpaid||!e.acc||!S.fin.acc[e.acc]||S.fin.acc[e.acc].deleted)return;if(String(e.title||'').replace(/\s*·.*$/,'').trim().toLowerCase()!==n)return;var k=(e.paidD||d)+'|'+String(e.ts||0).padStart(15,'0');if(k>bd){bd=k;best=e.acc;}});});return best||incAcc();}
+function lessonGot(d,ts){var e=((S.events[d]||{}).items||[]).filter(function(x){return x.ts===ts})[0];if(!e)return;fForm({title:'Оплата получена: '+(e.title||'Занятие'),text:'Занятие '+d.slice(8,10)+'.'+d.slice(5,7)+'. Укажи, куда и когда пришли деньги.',fields:[{k:'sum',type:'number',label:'Сумма, ₽',unit:'₽',value:+e.sum||0},{k:'acc',type:'select',value:incDef(pupilAcc(e.title)),opts:accOptsInc()},{k:'pd',type:'date',label:'Дата оплаты',value:todayKey()}],ok:'Сохранить',
   check:function(r){if(!(+r.sum>0))return 'Впиши сумму'},save:function(r){lessonPatch(d,ts,{unpaid:false,acc:r.acc,paidD:r.pd||todayKey(),sum:+r.sum,ts:Date.now()});toast('Оплата получена · +'+(+r.sum).toLocaleString('ru-RU')+' ₽');setTimeout(renderSheet,0);}});}
 function eventDel(d,ts){var doc=S.events[d];if(!doc)return;var items=doc.items.filter(function(e){return e.ts!==ts});S.events[d]={d:d,items:items};renderAll();dbSet('events/'+d,{d:d,items:items}).catch(function(){});}
 function incomeAdd(d,sum,who,note,acc,unpaid){var doc=S.events[d]||{d:d,items:[]};var items=doc.items.slice();var it={ts:Date.now(),dir:'tutor',title:who||'Занятие',kind:'lesson',sum:+sum||0,note:note||'',manual:true,acc:unpaid?'':(acc||'')};if(unpaid)it.unpaid=true;items.push(it);S.events[d]={d:d,items:items};renderAll();dbSet('events/'+d,{d:d,items:items}).catch(function(e){toast('Не сохранилось: '+(e.code||'ошибка'))});}
@@ -2187,7 +2196,7 @@ function renderSheet(){if(!curDir)return;var k=curDir;
     return '<div class="row'+(isEd?' sel':'')+'" style="--i:'+Math.min(i,8)+';color:var(--'+(t.state==='Сделать'?'act':t.state==='Ждем'?'wait':'ok')+')" data-id="'+id+'"><span class="pt"></span><div class="t"><span class="body" style="color:var(--ink)">'+(isWork?'№'+t.n+' · ':'')+esc(t.title)+pri+'</span><span class="small">'+esc(t.step||'')+(t.person?' · '+esc(t.person):'')+(!isWork&&projOf(t.project)?' · <b class="prjt">'+esc(projOf(t.project).name)+'</b>':'')+fixText(isWork?wm(t):t)+(function(m){return +m.dur>0?' · '+(m.mode==='offline'?'очно ':'')+m.dur+' мин':''})(isWork?(S.wmeta[String(t.n)]||{}):t)+(function(tt){return tt.due?' · <b style="color:var(--'+(overdue(tt)?'crit':tt.due===todayKey()?'act':'ink-muted')+')">'+esc(dueText(tt))+'</b>':''})(isWork?Object.assign({},t,wm(t)):t)+'</span>'+
       (isEd?formHtml(t,isWork):'<div class="acts"><button data-a="done">сделано</button><button data-a="del">удалить</button><button data-a="edit">править</button>'+(t.state==='Сделать'?'<button data-a="top">в начало</button>':'')+'</div>')+
       '</div><div class="right"><span class="chip '+c[0]+'" data-a="cycle">'+c[1]+'</span>'+(isWork&&/Станислав/.test(t.step)?'<span class="data">Станислав</span>':'')+'</div></div>';}).join(''):'<div class="empty">Пока пусто. Нажми «+ Задача».</div>')+histHtml;
-  var ifm=$('#iform');if(ifm){$('#i-cancel').onclick=function(){editing=null;renderSheet()};$('#i-save').onclick=function(){var d=$('#i-date').value,su=+$('#i-sum').value||0;if(!d){toast('Укажи дату');return;}if(!su){toast('Укажи сумму');return;}var paid=$('#i-paid').checked;incomeAdd(d,su,$('#i-who').value.trim(),$('#i-note').value.trim(),paid?$('#i-acc').value:'',!paid);editing=null;renderSheet();toast(paid?'Доход записан · +'+su.toLocaleString('ru-RU')+' ₽':'Записано: ожидается оплата '+su.toLocaleString('ru-RU')+' ₽');};$('#i-paid').onchange=function(){$('#i-accr').style.display=this.checked?'':'none'};setTimeout(function(){var i=$('#i-who');if(i)i.focus();},50);}
+  var ifm=$('#iform');if(ifm){$('#i-cancel').onclick=function(){editing=null;renderSheet()};$('#i-save').onclick=function(){var d=$('#i-date').value,su=+$('#i-sum').value||0;if(!d){toast('Укажи дату');return;}if(!su){toast('Укажи сумму');return;}var paid=$('#i-paid').checked;incomeAdd(d,su,$('#i-who').value.trim(),$('#i-note').value.trim(),paid?$('#i-acc').value:'',!paid);editing=null;renderSheet();toast(paid?'Доход записан · +'+su.toLocaleString('ru-RU')+' ₽':'Записано: ожидается оплата '+su.toLocaleString('ru-RU')+' ₽');};$('#i-paid').onchange=function(){$('#i-accr').style.display=this.checked?'':'none'};$('#i-who').oninput=function(){var v=this.value.trim();if(tutorNames().some(function(n){return n.toLowerCase()===v.toLowerCase()})){var s=$('#i-acc'),pa=incDef(pupilAcc(v));if(s&&[].some.call(s.options,function(o){return o.value===pa}))s.value=pa;}};setTimeout(function(){var i=$('#i-who');if(i)i.focus();},50);}
   wireForm(isWork);}
 function wireForm(isWork){var f=$('#tform');if(!f)return;var fd=$('#f-due');var dxb=$('#f-due-x');if(dxb&&fd)dxb.addEventListener('click',function(){fd.value='';fd.dispatchEvent(new Event('change'));toast('Дедлайн убран. Нажми «Сохранить»');});if(fd)var phU=function(i){i.parentNode.classList.toggle('has',!!i.value)};['input','change'].forEach(function(ev){fd.addEventListener(ev,function(){phU(fd);$('#f-dueT-w').style.display=this.value?'':'none';var dx=$('#f-due-x');if(dx)dx.style.display=this.value?'':'none';if(!this.value){$('#f-dueT').value='';phU($('#f-dueT'));}});var ft=$('#f-dueT');if(ft)ft.addEventListener(ev,function(){phU(ft)});});var fm2=$('#f-mode');if(fm2)fm2.addEventListener('change',function(){$('#f-trip').style.display=this.value==='offline'?'':'none';if(this.value==='offline'){var p0=$('#f-stops .s-place');if(p0&&!p0.value)p0.focus();}});wireTrip();fxWire();$('#f-cancel').onclick=function(){editing=null;renderSheet()};
   $('#f-save').onclick=function(){var title=$('#f-title').value.trim(),step=$('#f-step').value.trim(),state=$('#f-state').value;if(!title){toast('Напиши название');return;}
@@ -2344,10 +2353,13 @@ function tripAcc(){var it=fItems('',true).filter(function(i){var A=i.acc&&S.fin.
 
 /* ---------- balances and capital ---------- */
 function accBal(a){var v=accBal0(a);if(f2IntR(a)){var x=f2IntSum(a,'');if(x>0)v=Math.round((v-x)*100)/100;}return v;}
+/* v154: запись входит в остаток, если сделана после сверки И её дата позже дня, по который банк уже всё учёл (balD) */
+function snapIn(a,ts,d){return (+ts||0)>(a.asOf||0)&&!(a.balD&&d&&d<=a.balD)}
+function snapK(a){var ak=key(new Date(a.asOf||0));return a.balD&&a.balD>ak?a.balD:ak}
 function accBal0(a){var v=a.type==='credit'?-(+a.debt||0):(+a.bal||0),t0=a.asOf||0,main=mainAcc();
-  fOps().forEach(function(o){if(o.base||(o.ts||0)<=t0||o.kind==='goal')return;if(o.kind==='tr'){if(o.from===a.id)v-=+o.sum||0;if(o.to===a.id)v+=+o.sum||0;return;}if((o.acc||main)!==a.id)return;v+=o.kind==='inc'?(+o.sum||0):-(+o.sum||0);});
-  var ia=incAcc();Object.keys(S.events).forEach(function(d){((S.events[d]||{}).items||[]).forEach(function(e){if(e.kind==='lesson'&&!e.unpaid&&(e.ts||0)>t0&&((e.acc&&S.fin.acc[e.acc]&&!S.fin.acc[e.acc].deleted)?e.acc:ia)===a.id)v+=+e.sum||0;});});
-  if(a.id===tripAcc()){var tc=+fset().tripCost||0,ak=key(new Date(t0||0)),tk=todayKey();Object.keys(S.visits||{}).forEach(function(d){if(S.visits[d]&&d>ak&&d<=tk)v-=tc;});}
+  fOps().forEach(function(o){if(o.base||!snapIn(a,o.ts,o.d)||o.kind==='goal')return;if(o.kind==='tr'){if(o.from===a.id)v-=+o.sum||0;if(o.to===a.id)v+=+o.sum||0;return;}if((o.acc||main)!==a.id)return;v+=o.kind==='inc'?(+o.sum||0):-(+o.sum||0);});
+  var ia=incAcc();Object.keys(S.events).forEach(function(d){((S.events[d]||{}).items||[]).forEach(function(e){if(e.kind==='lesson'&&!e.unpaid&&snapIn(a,e.ts,e.paidD||d)&&((e.acc&&S.fin.acc[e.acc]&&!S.fin.acc[e.acc].deleted)?e.acc:ia)===a.id)v+=+e.sum||0;});});
+  if(a.id===tripAcc()){var tc=+fset().tripCost||0,ak=snapK(a),tk=todayKey();Object.keys(S.visits||{}).forEach(function(d){if(S.visits[d]&&d>ak&&d<=tk)v-=tc;});}
   return v;}
 function fCap(){var own=0,debt=0,avail=0,lim=0,cards=[];fAccs().forEach(function(a){var b=accBal(a);if(a.type==='credit'){var dbt=Math.max(0,-b);debt+=dbt;own+=Math.max(0,b);avail+=f2Free(a,b);lim+=+a.limit||0;cards.push({a:a,debt:dbt,free:f2Free(a,b)});}else own+=b;});
   var man=0;fItems('obl').forEach(function(it){if(it.status==='wait')return;man+=+it.total||(it.freq==='once'&&!fOpFind(it.id+'@'+(it.next||''))?+it.sum||0:0);});
@@ -2573,7 +2585,7 @@ function fForm(o){var d=$('#fdlg'),v=$('#fdlgv');var h='<div class="h2">'+esc(o.
   d.innerHTML=h;d.classList.add('on');v.classList.add('on');
   function vals(){var r={};$$('#fdlg [data-k]').forEach(function(e){r[e.dataset.k]=e.type==='checkbox'?e.checked:e.type==='number'?(e.value===''?'':+e.value):e.value.trim();});return r;}
   function vis(){var r=vals();$$('#fdlg [data-show]').forEach(function(e){var ok=e.dataset.show.split('&').every(function(q){var c=q.split('=');return c[1].split('|').indexOf(String(r[c[0]]))>=0;});e.style.display=ok?'':'none';});}
-  d.oninput=function(e){var w=e.target.parentNode;if(w&&(w.classList.contains('uf')||w.classList.contains('ph')))w.classList.toggle('has',!!e.target.value);vis();};d.onchange=vis;vis();
+  d.oninput=function(e){var w=e.target.parentNode;if(w&&(w.classList.contains('uf')||w.classList.contains('ph')))w.classList.toggle('has',!!e.target.value);vis();};d.onchange=function(e){vis();if(o.onch&&e&&e.target&&e.target.dataset&&e.target.dataset.k)o.onch(e.target.dataset.k,vals(),d);};vis();
   function close(){d.classList.remove('on');v.classList.remove('on');d.onclick=null;v.onclick=null;document.removeEventListener('keydown',kd,true);}
   function kd(e){if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close();}else if(e.key==='Enter'&&e.target.tagName!=='TEXTAREA'){e.preventDefault();ok();}}
   function ok(){var r=vals();if(o.check){var msg=o.check(r);if(msg){toast(msg);return;}}close();o.save(r);}
@@ -3053,8 +3065,8 @@ function f2PerOff(off){var P=f2Per(todayKey()),g=0;while(off>0&&g<24){P=f2Per(ad
 function f2IntR(a){return a&&a.type==='credit'&&a.graceOff&&+a.rate>0?(+a.rate)/100/365:0}
 function f2IntPend(a){return a&&a.type==='credit'?(+a.intPend||0)+f2IntSum(a,''):0}
 function f2Free(a,b){var lim=+a.limit||0,d=Math.max(0,-b);return Math.max(0,lim-Math.max(0,d-f2IntPend(a)))}
-function f2IntSum(a,k0){var r=f2IntR(a);if(!r||!a.asOf)return 0;var ak=key(new Date(a.asOf)),t=todayKey(),main=mainAcc(),v0=accBal0(a),ch=[],sum=0;if(!k0||k0<ak)k0=ak;
-  fOps().forEach(function(o){if(o.base||(o.ts||0)<=a.asOf||o.kind==='goal'||!o.d)return;var dv=0;if(o.kind==='tr'){if(o.from===a.id)dv-=+o.sum||0;if(o.to===a.id)dv+=+o.sum||0;}else if((o.acc||main)===a.id)dv=o.kind==='inc'?(+o.sum||0):-(+o.sum||0);if(dv)ch.push([o.d,dv]);});
+function f2IntSum(a,k0){var r=f2IntR(a);if(!r||!a.asOf)return 0;var ak=snapK(a),t=todayKey(),main=mainAcc(),v0=accBal0(a),ch=[],sum=0;if(!k0||k0<ak)k0=ak;
+  fOps().forEach(function(o){if(o.base||!snapIn(a,o.ts,o.d)||o.kind==='goal'||!o.d)return;var dv=0;if(o.kind==='tr'){if(o.from===a.id)dv-=+o.sum||0;if(o.to===a.id)dv+=+o.sum||0;}else if((o.acc||main)===a.id)dv=o.kind==='inc'?(+o.sum||0):-(+o.sum||0);if(dv)ch.push([o.d,dv]);});
   if(a.id===tripAcc()){var tc0=+fset().tripCost||0;if(tc0)Object.keys(S.visits||{}).forEach(function(d){if(S.visits[d]&&d>ak&&d<=t)ch.push([d,-tc0]);});}
   for(var k=k0;k<t;k=addK(k,1)){var b=v0;ch.forEach(function(c){if(c[0]>k)b-=c[1];});if(b<0)sum+=-b*r;}return sum;}
 function f2IntP(P,t,isCur,fut){var R0={sum:0,paid:0,left:0,act:0,acc:0,daily:0,n:0,cards:[]};
@@ -3219,7 +3231,7 @@ function f2ExpCol(m){var h='',P=m.P;FG2.forEach(function(g){var R=m.rows.filter(
     h+='<div class="f2gh"><span>'+FG2N[g]+'</span><span>'+rubN(gs)+' ₽</span></div>';
     R.forEach(function(r){var it=r.it,tag=r.done?'оплачено':r.part?'оплачено '+rubN(r.paid)+' из '+rubN(r.sum):r.late?'просрочено':r.np?'оплачено '+r.np+' из '+r.n:r.n>1?'×'+r.n:(r.oc[0]&&r.oc[0].d?ddmm(r.oc[0].d):'');
       var dates=r.oc.map(function(o){return (o.d?ddmm(o.d):'в любой день')+(o.paid?' ✓':'')}).join(', ');
-      h+=f2R(r.k,it.title,r.sum,{done:r.done,late:r.late,tag:tag,
+      h+=f2R(r.k,it.title,r.sum,{done:r.done,late:r.late,tag:tag,bar:(!r.done&&r.paid>0.5&&r.sum>0)?Math.min(100,r.paid/r.sum*100):null,
         body:(dates?f2Line(r.n>1?'Даты':'Дата',dates):'')+(r.tr?f2Line('Поездки в офис','было '+r.tr.past+' · впереди '+r.tr.fut)+(r.tr.real||r.tr.cov?f2Line('По выписке',rub(r.tr.real)):'')+(r.tr.est?f2Line('Прикидка до выписки',r.tr.est+' × '+rubN(it.perTrip)+' ₽'):'')+(r.tr.fut?f2Line('Впереди, прикидка',r.tr.fut+' × '+rubN(it.perTrip)+' ₽'):''):'')+f2Line('Вид',f2FreqT(it))+(it.pile?f2Line('Если не хватает денег',FPILE[it.pile]):'')+(it.acc&&S.fin.acc[it.acc]?f2Line('С какого счёта',esc(accName(it.acc))):'')+(r.paid?f2Line('Оплачено',rub(r.paid)):'')+(r.part&&r.left?f2Line('Осталось',rub(r.left)):'')+(it.note?'<div class="small f2n">'+esc(it.note)+'</div>':''),
         acts:(!r.done&&r.oc.some(function(o){return !o.paid})?f2B('pay',r.part?'Оплачено ещё':'Оплачено','pri'):'')+(r.np||r.part?f2B('unpay','Отменить оплату'):'')+f2B('togoal','В цели')+f2B('edit','Править')+f2B('top','Поднять')+f2B('del','Удалить','del')});});
     if(X.length)h+=f2R('x:'+g,'Вне плана',X.reduce(function(s,o){return s+(+o.sum||0)},0),{done:true,tag:X.length+' '+plural(X.length,'трата','траты','трат'),body:X.map(function(o){return '<div class="f2op"><span>'+ddmm(o.d)+'</span><span>'+esc(o.note||o.title||'расход')+'</span><b>'+rub(o.sum)+'</b><button class="x" data-fop="'+o.d.slice(0,7)+'|'+o.ts+'" title="Удалить">×</button></div>'}).join('')});
@@ -3298,7 +3310,7 @@ function f2JAll(){var out=[],main=mainAcc(),ia=incAcc(),st=fset(),t=todayKey();
     out.push(e);});
   Object.keys(S.events||{}).forEach(function(d){((S.events[d]||{}).items||[]).forEach(function(x){if(x.kind!=='lesson'||x.unpaid)return;var a=(x.acc&&S.fin.acc[x.acc]&&!S.fin.acc[x.acc].deleted)?x.acc:ia;
     out.push({id:'l|'+d+'|'+x.ts,ev:x,ai:a,d:d,ts:+x.ts||0,t:'in',title:x.title||'Занятие',note:x.note||'',sum:+x.sum||0,acc:accName(a),g:'tutor'});});});
-  var tc=+st.tripCost||0,tA=tripAcc(),ma=S.fin.acc[tA];if(tc&&ma){var ak=key(new Date(ma.asOf||0));Object.keys(S.visits||{}).forEach(function(d){if(S.visits[d]&&d>ak&&d<=t)out.push({id:'v|'+d,trip:true,d:d,ts:0,t:'out',title:'Поездка в офис',note:'',sum:tc,acc:accName(tA),ai:tA,g:''});});}
+  var tc=+st.tripCost||0,tA=tripAcc(),ma=S.fin.acc[tA];if(tc&&ma){var ak=snapK(ma);Object.keys(S.visits||{}).forEach(function(d){if(S.visits[d]&&d>ak&&d<=t)out.push({id:'v|'+d,trip:true,d:d,ts:0,t:'out',title:'Поездка в офис',note:'',sum:tc,acc:accName(tA),ai:tA,g:''});});}
   return out.sort(function(a,b){return a.d<b.d?1:a.d>b.d?-1:b.ts-a.ts});}
 function f2JRange(){var t=todayKey(),p=f2j.p||('p:'+f2Per(t).mk);
   if(p==='today')return [t,t];if(p==='yest'){var y=addK(t,-1);return [y,y];}if(p==='all')return ['0000','9999'];
@@ -3329,7 +3341,7 @@ function f2JList(){var R=f2JRange(),q=(f2j.q||'').toLowerCase(),L=f2JAll().filte
     var o=e.o,body=f2Line('Дата',dmon(e.d))+f2Line('Вид',f2JKind(e))+(e.acc?f2Line(e.t==='tr'?'Откуда → куда':'Счёт',esc(e.acc)):'')+(e.g?f2Line('Группа',FG2N[e.g]):'')+f2Line('Комментарий',e.note?esc(e.note):'—');
     var hint='';if(e.trip)hint='Считается сам: каждый день в офисе списывает прикидку дороги со счёта статьи «Проезд», пока нет выписки. После выписки за эти дни считаются реальные списания. Сумма прикидки — в настройках, счёт — в статье.';
     else if(e.loan)hint='Сумму, дату и счёт долга правь в самом долге, здесь только комментарий.';
-    if(o&&o.kind!=='goal'){var ac=S.fin.acc[o.kind==='tr'?o.from:(o.acc||main)];if(ac&&ac.asOf&&(+o.ts||0)<=ac.asOf)hint+=(hint?' ':'')+'Запись сделана до сверки счёта: правка не изменит остаток, он уже сверен с банком.';}
+    if(o&&o.kind!=='goal'){var ac=S.fin.acc[o.kind==='tr'?o.from:(o.acc||main)];if(ac&&ac.asOf&&!snapIn(ac,o.ts,o.d))hint+=(hint?' ':'')+'Запись сделана до сверки счёта: правка не изменит остаток, он уже сверен с банком.';}
     if(hint)body+='<div class="small f2n">'+hint+'</div>';
     var acts=e.trip?'':e.loan?f2B('jedit','Править комментарий'):f2B('jedit','Править')+f2B('jdel','Удалить','del');
     var rk='jo:'+e.id,op=!!f2open[rk];
@@ -3415,6 +3427,9 @@ function f2StmtIds(L,bank){var T=L.join('\n'),o={},m,re;
   else{re=/\b(?:408|423|455)\d{14}(\d{3})\b/g;while((m=re.exec(T)))o['s'+m[0].slice(-4)]=1;}
   return Object.keys(o);}
 function f2ShortDesc(s){return String(s||'').replace(/\bC\d{6,}\s*/g,'').replace(/через Систему быстрых платежей/i,'по СБП').replace(/^Оплата в\s+/i,'').replace(/\s+(MOSCOW|MOSKVA)?\s*RUS$/i,'').replace(/\.\s*Без НДС\.?/i,'').replace(/\s+/g,' ').trim().slice(0,60)}
+var F2GENW=['договора','договор','договору','договору','счета','счёта','счет','счёт','счету','клиента','клиенту','себе','средств','собственных','между','своими','своего','своих','карту','моего','моему'];
+function f2GenKey(k){if(!k||/^tel/.test(k))return false;return String(k).split(' ').every(function(w){return F2GENW.indexOf(w)>=0});}
+function f2MemOk(key,k,bo){if(!key||(bo&&bo.ret))return false;if(f2GenKey(key))return false;if(k==='skip'&&/^tel/.test(key))return false;return true;}
 function f2JKey(s){var ph=String(s||'').replace(/[\s()\-]/g,'').match(/(?:\+7|8)(\d{10})/);if(ph)return 'tel'+ph[1];var w=String(s||'').toLowerCase().replace(/[0-9*_#№.,:;()+\-]+/g,' ').split(/\s+/).filter(function(x){return x&&['оплата','в','на','от','из','по','через','перевод','rus','moscow','без','ндс','системы','систему','быстрых','платежей','операция','счету','сбп','внешний','номеру','телефона','зачисление','списание','покупка','карте','карты','перевода','входящий','исходящий'].indexOf(x)<0&&x.length>1});return w.slice(0,2).join(' ');}
 function f2GuessAcc(bank,cr,usedA){usedA=usedA||{};var A=fAccs(),re=bank==='tb'?/т-|т |тиньк|tbank|т‑|платин/i:bank==='sb'?/сбер/i:/альф/i,L=A.filter(function(a){return re.test(a.title||'')});
   if(!L.length)return (A[0]||{}).id;var wc=cr||bank==='tb',pref=L.filter(function(a){return (a.type==='credit')===wc}),fr=function(l){return l.filter(function(a){return !usedA[a.id]})};return ((fr(pref)[0]||fr(L)[0]||pref[0]||L[0])||{}).id;}
@@ -3503,6 +3518,28 @@ function f2ImpStartOld(){var inp=document.createElement('input');inp.type='file'
   inp.click();}
 function f2Prot(e){return !!(e.ev||(e.o&&(e.o.occ||e.o.item||e.o.loan||e.o.kind==='pay')))}
 function f2CKey(c){return c.t+'|'+(c.t==='les'?c.who:c.t==='own'?c.e.id:c.t==='loan'?c.x.L.id:c.x.occ)}
+/* v154: «Что было на самом деле» — признаки типичных ошибок */
+function f2RubK(v,o){var k=Math.abs(v-(o==null?v:o))<1&&Math.round(v*100)%100!==0;return k?(+v).toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2})+' ₽':rub(v);}
+function f2Expl(LS,ids){var CF={};LS.forEach(function(x){x.res.ok.forEach(function(r){r.es.forEach(function(e){CF[e.id]=1})});x.res.fix.forEach(function(z){CF[z.e.id]=1});});
+  var J=f2JAll(),isC=function(e){return !!(CF[e.id]||(e.o&&e.o.bank)||(e.ev&&e.ev.bank))},dd=function(a,b){return Math.abs(f2DayDiff(a,b))},R=function(v){return rubN(v)+' ₽'};
+  LS.forEach(function(x){var from=x.st.from||'',to=x.st.to||'';
+    x.res.miss.forEach(function(e){if(e.why)return;var w='',act='';
+      if(e.t==='tr'){var r=J.filter(function(z){return z.t==='tr'&&z.id!==e.id&&isC(z)&&Math.abs(z.sum-e.sum)<0.01&&dd(z.d,e.d)<=2&&(z.o.from===e.o.from||z.o.to===e.o.to)})[0];
+        if(r){w='Что было: перевода «'+e.acc+'» в банке нет. Зато есть «'+r.acc+'» '+ddmm(r.d)+' на '+R(r.sum)+', его подтвердил банк. '+(r.o.from===e.o.from&&r.o.to===e.o.to?'Это дубль.':'Это один и тот же перевод, записанный второй раз с неверным '+(r.o.from===e.o.from?'получателем.':'отправителем.'))+' Удалить.';act='del';}}
+      else if(e.t==='out'&&e.o&&!e.o.bank&&!f2Prot(e)){var C=J.filter(function(z){return z.t==='out'&&z.id!==e.id&&z.d===e.d&&isC(z)&&z.sum<=e.sum+0.009}),f=null;
+        (function rec(i,acc,s){if(f||acc.length>4)return;if(acc.length&&Math.abs(s-e.sum)<0.009){f=acc.slice();return;}for(var j=i;j<C.length;j++){if(s+C[j].sum>e.sum+0.009)continue;acc.push(C[j]);rec(j+1,acc,s+C[j].sum);acc.pop();}})(0,[],0);
+        if(f){var ac=[];f.forEach(function(z){if(ac.indexOf(z.acc)<0)ac.push(z.acc)});w='Что было: в выписке этой траты нет. Зато в тот же день на «'+ac.join('», «')+'» из банка '+(f.length>1?f.map(function(z){return rubN(z.sum)}).join(' + ')+' = '+R(e.sum):'такая же трата на '+R(f[0].sum))+'. Это та же трата, записанная второй раз. Удалить, если не платил наличными.';act='del';}}
+      else if(e.ev){var n=String(e.ev.title||'').replace(/\s*·.*$/,'').trim(),r2=J.filter(function(z){return z.ev&&z.id!==e.id&&f2NmEq(z.ev.title,n)&&Math.abs(z.sum-e.sum)<0.01&&dd(z.d,e.d)<=7&&isC(z)})[0];
+        if(r2){var ghost=[].concat(r2.ev['for']||[]).some(function(q){return !lessonsAll(q).some(function(l){return f2NmEq(l.title,n)})});
+          if(ghost||r2.d===e.d){w='Что было: оплата от «'+n+'» в банке одна, '+R(r2.sum)+' на «'+r2.acc+'» '+ddmm(r2.d)+', и она уже записана. Это занятие записано второй раз. Убрать.';act='del';}
+          else{w='В банке одна оплата от «'+n+'»: '+R(r2.sum)+' на «'+r2.acc+'» '+ddmm(r2.d)+'. Было два занятия, а заплатили за одно — выбери «Ещё не оплачено». Занятие было одно — выбери «Убрать».';act='?';}}}
+      if(!w&&e.t==='in'&&from&&e.d<=addK(from,1)){w='Что было: запись в самом начале выписки (выписка с '+ddmm(from)+'). Скорее всего, деньги пришли чуть раньше и в выписку не попали. Если они правда были, оставь.';act='keep';}
+      if(!w&&to&&e.d>=addK(to,-1)){w='Что было: запись в самом конце выписки. Возможно, операция ещё не дошла до банка. Если она была, оставь.';act='keep';}
+      if(!w){w='Не понял, что это. Проверь в приложении банка: операции не было — удали, была — оставь. Не уверен — спроси меня.';act='?';}
+      e.why=w;e.act=act;});
+    /* пришло и ушло обратно столько же */
+    var N=x.res.nw,own=function(z){return z.k==='tr'||/себе|своими|собствен|между сч/i.test(z.desc||'')||!!f2OtherAcc(z.desc,x.A)},fr=function(z){return !z.ret&&(z.k||'').charAt(0)!=='c'&&!own(z)};N.forEach(function(b){if(!fr(b))return;var o=N.filter(function(z){return z!==b&&fr(z)&&z.dir!==b.dir&&Math.abs(z.sum-b.sum)<0.009&&dd(z.d,b.d)<=1})[0];
+      if(o){b.ret=o.ret=1;b.k=o.k='skip';b.why2=o.why2='Что было: '+R(b.sum)+' пришли и в тот же день ушли обратно. Похоже на возврат: это не доход и не расход. Пропустить.';}});});}
 function f2ImpDlg(LS){F2GS=[];var jm=fset().jmap||{},C=f2SmartCtx(),used={},skipL=Object.assign({},C.pf),esc2=esc,sg=function(d,s){return (d==='in'?'+':'−')+rubN(s)+' ₽'};
   LS=LS.filter(function(x){x.a=S.fin.acc[x.A];return !!x.a});if(!LS.length){toast('Счёт не найден');return;}
   var ids=LS.map(function(x){return x.A});
@@ -3514,11 +3551,18 @@ function f2ImpDlg(LS){F2GS=[];var jm=fset().jmap||{},C=f2SmartCtx(),used={},skip
     if(bi){bo.pair=1;bi.pair=1;TRX.push({o:bo,i:bi,A:x.A,B:y.A});}});});});
   LS.forEach(function(x){x.res.nw=x.res.nw.filter(function(b){return !b.pair})});
   /* варианты для каждой новой операции */
-  LS.forEach(function(x){x.res.nw.forEach(function(b){b.key=f2JKey(b.desc);b.mem=jm[b.key]||null;var cs=f2Cands(b,C,b.mem,skipL),dd=function(d){return d?Math.abs(f2DayDiff(d,b.d)):99};
+  LS.forEach(function(x){x.res.nw.forEach(function(b){b.key=f2JKey(b.desc);b.mem=(f2GenKey(b.key)?null:jm[b.key])||null;var cs=f2Cands(b,C,b.mem,skipL),dd=function(d){return d?Math.abs(f2DayDiff(d,b.d)):99};
     var own=x.res.miss.filter(function(e){return b.dir==='in'?e.t==='in':e.t==='out'}).map(function(e){var df=Math.abs(e.sum-b.sum),D=dd(e.d),sc=0;if(D<=3&&df<=Math.max(50,b.sum*0.3))sc=74-D*3-Math.round(df/Math.max(1,b.sum)*40)+(f2NameHit(e.title,b.desc)?10:0);
       return {t:'own',e:e,sc:sc,label:'Моя запись: '+e.title+' · '+ddmm(e.d)+' · '+rubN(e.sum)+' ₽',why:'у тебя «'+e.title+'» '+rub(e.sum)+' '+ddmm(e.d)+', в банке '+rub(b.sum)+' '+ddmm(b.d)+'. Твоя запись поправится по банку'}});
     LS.forEach(function(y){if(y===x)return;y.res.miss.forEach(function(e){if(e.t==='tr'||e.t!==(b.dir==='in'?'in':'out')||Math.abs(e.sum-b.sum)>0.009)return;var D=dd(e.d);if(D>2)return;
       own.push({t:'own',e:e,xs:y,sc:82-D*4+(f2NameHit(e.title,b.desc)?6:0),label:'Моя запись на «'+accName(y.A)+'»: '+e.title+' · '+ddmm(e.d)+' · '+rubN(e.sum)+' ₽ → перенести сюда',why:'у тебя «'+e.title+'» записано на счёт «'+accName(y.A)+'», а в банке это прошло по этому счёту. Запись переедет сюда, ничего не задвоится'});});});
+    f2JAll().forEach(function(e){if(Math.abs(e.sum-b.sum)>0.009)return;var D=dd(e.d);if(D>2)return;
+      if(e.t==='tr'&&e.o.from!==x.A&&e.o.to!==x.A){var Y=b.dir==='in'?e.o.to:e.o.from,oth=b.dir==='in'?e.o.from:e.o.to,ya=S.fin.acc[Y];if(!ya)return;
+        var yIn=LS.filter(function(z){return z.A===Y})[0],strong=yIn?yIn.res.miss.some(function(z){return z.id===e.id}):!((ya.cov||[]).some(function(r){return e.d>=r[0]&&e.d<=r[1]}));
+        if(yIn&&!strong)return;var nm=f2OtherAcc(b.desc,x.A);
+        own.push({t:'own',e:e,xs:yIn||undefined,trw:b.dir==='in'?'to':'from',sc:(strong?90:72)-D*3+(nm===oth?4:0),label:'Мой перевод «'+accName(e.o.from)+' → '+accName(e.o.to)+'» · '+ddmm(e.d)+' · '+rubN(e.sum)+' ₽ → '+(b.dir==='in'?'получатель':'отправитель')+' на самом деле этот счёт',why:'у тебя записан перевод '+(b.dir==='in'?'на «'+accName(Y)+'»':'с «'+accName(Y)+'»')+', а по банку деньги '+(b.dir==='in'?'пришли сюда':'ушли отсюда')+'. Перевод поправится, ничего не задвоится'});return;}
+      if(e.ev&&b.dir==='in'&&e.ai!==x.A&&ids.indexOf(e.ai)<0&&!e.ev.bank){var nm2=String(e.ev.title||'').replace(/\s*·.*$/,'').trim(),ML=(b.mem&&b.mem.link)||{};
+        own.push({t:'own',e:e,mv:1,sc:84-D*3+(ML.t==='les'&&f2NmEq(ML.who,nm2)?30:0),label:'Моё занятие «'+nm2+'» '+ddmm(e.d)+' · '+rubN(e.sum)+' ₽ на «'+accName(e.ai)+'» → деньги пришли сюда',why:'занятие уже отмечено оплаченным, но на счёт «'+accName(e.ai)+'». По банку деньги пришли сюда. Запись переедет, второго занятия не появится'});}});
     own.forEach(function(o){if(o.sc>0)cs.push(o)});cs.sort(function(p,q){return q.sc-p.sc});var top=cs.slice(0,5),seen={};top.forEach(function(c){seen[f2CKey(c)]=1});
     var more=own.filter(function(c){return !seen[f2CKey(c)]}),lst=[];
     if(b.dir==='out'){var si={};C.item.slice().sort(function(p,q){return dd(p.d)-dd(q.d)}).forEach(function(it){if(si[it.it.id])return;si[it.it.id]=1;lst.push({t:'item',x:it,sc:0,label:'Оплата · '+it.title+(it.d?' за '+ddmm(it.d):''),why:(it.any?'в плане осталось ':'в плане ')+rub(it.sum)+(it.d?' на '+ddmm(it.d):'')});});}
@@ -3527,20 +3571,21 @@ function f2ImpDlg(LS){F2GS=[];var jm=fset().jmap||{},C=f2SmartCtx(),used={},skip
     lst=lst.filter(function(c){return !seen[f2CKey(c)]});b.nTop=top.length;b.nMore=more.length;b.all=top.concat(more,lst);
     /* что выбрать по умолчанию: сначала память, потом уверенная догадка */
     var M=b.mem,L=(M&&M.link)||{},pick=-1,mer=f2Mer(b.desc),oa=f2OtherAcc(b.desc,x.A),twA='';x.accO.forEach(function(o){if(!twA&&f2Twin(b,o[0]))twA=o[0];});if(twA&&(TW.test(b.desc)||x.cr||(S.fin.acc[twA]||{}).type==='credit'))oa=twA;
-    var xo=top.filter(function(c){return c.t==='own'&&c.xs&&c.sc>=78&&!used['own'+c.e.id]})[0];if(xo)pick=b.all.indexOf(xo);
+    var xo=top.filter(function(c){return c.t==='own'&&(c.xs||c.trw||c.mv)&&c.sc>=78&&!used['own'+c.e.id]})[0];if(xo)pick=b.all.indexOf(xo);
     if(pick<0&&M&&M.k==='c')b.all.forEach(function(c,j){if(pick>=0||c.t!==L.t)return;if((c.t==='les'&&c.who===L.who)||(c.t==='item'&&c.x.it.id===L.item)||(c.t==='loan'&&c.x.L.id===L.loan)||(c.t==='sal')||(c.x&&c.x.occ&&c.x.occ===L.occ)||(c.t==='grp'))pick=j;});
     if(pick<0&&!(M&&M.k&&M.k!=='c')){var okc=top.filter(function(c){return !(c.x&&c.x.occ&&!c.x.any&&used[c.x.occ])&&!(c.t==='own'&&used['own'+c.e.id])});if(okc.length&&okc[0].sc>=70&&!(okc[1]&&okc[0].sc-okc[1].sc<6))pick=b.all.indexOf(okc[0]);}
     if(pick>=0){var pc=b.all[pick];b.k='c'+pick;if(pc.x&&pc.x.occ&&!pc.x.any)used[pc.x.occ]=1;if(pc.t==='own')used['own'+pc.e.id]=1;if(pc.t==='les')(pc.due||[]).slice(-pc.k).forEach(function(q){skipL[pc.who+'|'+q]=1});}
     else if(M&&M.k&&M.k!=='c')b.k=M.k==='exp'&&M.g==='pers'?'self':M.k;
-    else if(oa||(x.cr&&b.dir==='in'))b.k='tr';else if(b.dir==='out'&&mer&&mer.g==='int')b.k='int';else if(b.dir==='out'&&mer&&mer.g==='trip')b.k='trip';else if(b.dir==='out'&&(!mer||mer.g==='pers'))b.k=mer?'self':'exp';else b.k=b.dir==='in'?'inc':'exp';
+    else if(oa||(x.cr&&b.dir==='in')||/перевод себе|себе на|между своими|собственных средств/i.test(b.desc||''))b.k='tr';else if(b.dir==='out'&&mer&&mer.g==='int')b.k='int';else if(b.dir==='out'&&mer&&mer.g==='trip')b.k='trip';else if(b.dir==='out'&&(!mer||mer.g==='pers'))b.k=mer?'self':'exp';else b.k=b.dir==='in'?'inc':'exp';
     if(b.dir==='in'&&b.k==='self')b.k='inc';
     var best=top[0];b.g=(M&&M.g)||(best&&best.t==='les'?'tutor':best&&best.t==='item'?f2g(best.x.it):best&&best.t==='sal'?'work':best&&best.t==='grp'?'biz':null)||(mer&&mer.g)||(b.dir==='in'&&F2SALW.test(b.desc)?'work':b.dir==='in'?'pers':'home');
     if(FG2.indexOf(b.g)<0||(b.dir==='out'&&b.g==='pers'))b.g=b.dir==='out'?'home':'pers';
     b.a2=(M&&M.acc2)||oa||(x.cr&&b.dir==='in'&&mainAcc()!==x.A?mainAcc():'')||((x.accO[0]||[])[0]||'');b.note=(M&&M.note)||(b.dir==='out'&&mer&&/процент|комисси|обслуживан/i.test(mer.t)?mer.t:f2ShortDesc(b.desc));});});
+  f2Expl(LS,ids);
   var hintFor=function(x,b,k,a2){var c=k.charAt(0)==='c'?b.all[+k.slice(1)]:null,mer=f2Mer(b.desc),M=b.mem;
     if(c)return 'Почему: '+c.why+'.'+(c.t==='own'?'':' После «Применить» отметится в плане.');
     if(k==='tr'){if(x.cr&&b.dir==='in'&&!(M&&M.k)&&!f2OtherAcc(b.desc,x.A))return 'На кредитку деньги обычно приходят с твоего же счёта, поэтому предлагаю перевод. Проверь, с какого счёта.';var tw=f2Twin(b,a2);if(!tw&&ids.indexOf(a2)<0&&a2)return 'Выписки «'+accName(a2)+'» в этой загрузке нет. Перевод запишется без проверки второй стороны.';return tw?'На счёте «'+accName(a2)+'» эта сумма уже записана как «'+(tw.title||'операция')+'» '+ddmm(tw.d)+'. Станет переводом, задвоения не будет.':'Деньги между своими счетами: доходы и расходы не меняются.';}
-    if(k==='skip')return 'Не записывать.';
+    if(k==='skip')return b.ret?'':'Не записывать.';
     if(M&&(M.k===k||(M.k==='exp'&&M.g==='pers'&&k==='self')))return 'Как в прошлый раз.';
     if(k==='int')return 'Проценты или плата банку: пойдёт в строку «Проценты по кредитке», не в «на себя».';
     if(k==='trip')return 'Самокат или маршрутка до офиса: пойдёт в статью «Проезд», не в «на себя».';
@@ -3557,31 +3602,32 @@ function f2ImpDlg(LS){F2GS=[];var jm=fset().jmap||{},C=f2SmartCtx(),used={},skip
     h+='<div class="f2ih"><b>Сходится</b><span>'+res.ok.length+'</span></div>';
     if(res.ok.length)h+='<details class="f2iok"'+(res.ok.length<=25?' open':'')+'><summary class="small">'+(res.ok.length<=25?'Скрыть':'Показать')+'</summary><div class="small">Уже записано и совпадает с банком. Проверь группу: если не та, поменяй здесь.</div>'+res.ok.map(function(z){return '<div class="f2ir f2iokr"><span>'+ddmm(z.b.d)+' · '+esc2(f2ShortDesc(z.b.desc))+'</span><b>'+sg(z.b.dir,z.b.sum)+'</b>'+z.es.map(function(e){return f2GSel(e,z.b.desc,x.A)}).join('')+'</div>'}).join('')+'</details>';
     if(res.fix.length){h+='<div class="f2ih"><b>Отличается</b><span>'+res.fix.length+'</span></div>';
-      res.fix.forEach(function(z,i){var e=z.e;h+='<label class="f2ir f2ic"><input type="checkbox" data-ifix="'+si+':'+i+'" checked><span><b>'+esc2(e.title)+'</b> · '+(z.what==='d'?'в банке '+ddmm(z.b.d)+', у тебя '+ddmm(e.d):'в банке '+rub(z.b.sum)+' ('+esc2(f2ShortDesc(z.b.desc))+'), у тебя '+rub(e.sum))+'</span><em>поправить как в банке</em></label>'+f2GSel(e,z.b.desc,x.A);});}
+      res.fix.forEach(function(z,i){var e=z.e;h+='<label class="f2ir f2ic"><input type="checkbox" data-ifix="'+si+':'+i+'" checked><span><b>'+esc2(e.title)+'</b> · '+(z.what==='d'?'в банке '+ddmm(z.b.d)+', у тебя '+ddmm(e.d):'в банке '+f2RubK(z.b.sum,e.sum)+' ('+esc2(f2ShortDesc(z.b.desc))+'), у тебя '+f2RubK(e.sum,z.b.sum))+'</span><em>поправить как в банке</em></label>'+f2GSel(e,z.b.desc,x.A);});}
     if(res.nw.length){h+='<div class="f2ih"><b>Есть в банке, нет у тебя</b><span>'+res.nw.length+'</span></div>';
       res.nw.forEach(function(b,i){var k=b.k,isC=k.charAt(0)==='c';var opt=function(v,t){return '<option value="'+v+'"'+(k===v?' selected':'')+'>'+esc2(t)+'</option>'},grp=function(lab,a,b2){return a<b2?'<optgroup label="'+lab+'">'+b.all.slice(a,b2).map(function(c,j){return opt('c'+(a+j),c.label)}).join('')+'</optgroup>':''};
         var sel=grp('Похоже на',0,b.nTop)+grp('Мои записи без пары',b.nTop,b.nTop+b.nMore)+grp(b.dir==='out'?'Статьи плана':'Ожидаемые поступления',b.nTop+b.nMore,b.all.length)
           +'<optgroup label="Другое">'+(b.dir==='out'?opt('self','На себя')+opt('trip','Проезд до офиса')+opt('int','Проценты и плата банку')+opt('exp','Другой расход (группа)'):opt('inc','Другой доход (группа)'))+opt('tr',b.dir==='in'?'Перевод с моего счёта':'Перевод на мой счёт')+opt('skip','Пропустить')+'</optgroup>';
-        h+='<div class="f2in" data-inew="'+si+':'+i+'"><div class="f2ir"><span>'+ddmm(b.d)+' · '+esc2(b.desc)+'</span><b class="'+(b.dir==='in'?'f2jin':'')+'">'+sg(b.dir,b.sum)+'</b></div><div class="f2ig">'
+        h+='<div class="f2in" data-inew="'+si+':'+i+'"><div class="f2ir"><span>'+ddmm(b.d)+' · '+esc2(b.desc)+'</span><b class="'+(b.dir==='in'?'f2jin':'')+'">'+sg(b.dir,b.sum)+'</b></div>'+(b.why2?'<div class="f2xpl">'+esc2(b.why2)+'</div>':'')+'<div class="f2ig">'
           +'<select data-ik>'+sel+'</select>'
           +'<select data-ig'+(k==='exp'||k==='inc'?'':' style="display:none"')+'>'+FG2.filter(function(z){return b.dir==='in'||z!=='pers'}).map(function(z){return '<option value="'+z+'"'+(b.g===z?' selected':'')+'>'+FG2N[z]+'</option>'}).join('')+'</select>'
           +'<select data-ia'+(k==='tr'?'':' style="display:none"')+'>'+x.accO.map(function(o){return '<option value="'+o[0]+'"'+(b.a2===o[0]?' selected':'')+'>'+(b.dir==='in'?'С: ':'На: ')+esc2(o[1])+'</option>'}).join('')+'</select>'
           +'<input data-inote placeholder="Комментарий" value="'+esc2(b.note)+'"'+(k==='skip'?' style="display:none"':'')+'></div><div class="small f2iwhy'+(isC||(b.mem&&b.mem.k)?' on':'')+'" data-iwhy>'+esc2(hintFor(x,b,k,b.a2))+'</div></div>';});}
     if(res.miss.length){h+='<div class="f2ih"><b>Есть у тебя, нет в банке</b><span>'+res.miss.length+'</span></div><div class="small">Если операция ещё не дошла до банка, оставь. Если это та же операция, что в банке, выбери её выше в списке «Мои записи».</div>';
-      res.miss.forEach(function(e,i){var lab='<span><b>'+esc2(e.title)+'</b> · '+ddmm(e.d)+' · '+(e.t==='in'?'+':e.t==='out'?'−':'')+rubN(e.sum)+' ₽</span>';
-        if(f2Prot(e))h+='<div class="f2ir f2ic f2iprot" data-imissl="'+si+':'+i+'">'+lab+'<select data-imv="'+si+':'+i+'"><option value="">Оставить: связано с планом</option>'+x.accO.map(function(o){return '<option value="'+o[0]+'">Пришло на другой счёт: '+esc2(o[1])+'</option>'}).join('')+'</select><em></em></div>';
-        else h+='<label class="f2ir f2ic" data-imissl="'+si+':'+i+'"><input type="checkbox" data-imiss="'+si+':'+i+'">'+lab+'<em>удалить</em></label>';});}
+      res.miss.forEach(function(e,i){var lab='<span><b>'+esc2(e.title)+'</b> · '+ddmm(e.d)+' · '+(e.t==='in'?'+':e.t==='out'?'−':'')+rubN(e.sum)+'\u00a0₽</span>';
+        var xp=e.why?'<div class="f2xpl'+(e.act==='?'?' q':'')+'">'+esc2(e.why)+'</div>':'';
+        if(f2Prot(e))h+='<div class="f2ir f2ic f2iprot" data-imissl="'+si+':'+i+'">'+lab+'<select data-imv="'+si+':'+i+'"><option value="">Оставить: связано с планом</option>'+(e.ev?'<option value="__unpaid"'+(e.act==='unpaid'?' selected':'')+'>Ещё не оплачено: ждать оплату</option>':'')+'<option value="__del"'+(e.act==='del'?' selected':'')+'>Убрать: лишняя запись</option>'+x.accO.map(function(o){return '<option value="'+o[0]+'">Пришло на другой счёт: '+esc2(o[1])+'</option>'}).join('')+'</select><em></em></div>'+xp;
+        else h+='<label class="f2ir f2ic" data-imissl="'+si+':'+i+'"><input type="checkbox" data-imiss="'+si+':'+i+'"'+(e.act==='del'?' checked':'')+'>'+lab+'<em>удалить</em></label>'+xp;});}
     x.bv=null;var balTxt='';if(x.st.bal){var v=x.st.bal.v;x.bv=cr?(x.st.bal.kind==='avail'?-Math.max(0,(+a.limit||0)-v):v):v;var cur=f2AccVal(a,x.st.bal.d);
       balTxt=cr?'Долг в банке на '+ddmm(x.st.bal.d)+': '+rub(Math.max(0,-x.bv))+(x.st.bal.kind==='avail'?' (лимит '+rubN(+a.limit||0)+' − доступно '+rubN(v)+', проценты уже внутри)':'')+'. В дашборде: '+rub(Math.max(0,-cur))+'.':'Остаток в банке на '+ddmm(x.st.bal.d)+': '+rub(x.bv)+'. В дашборде: '+rub(cur)+'.';x.diffH=f2DiffH(x,TRX,cur);}
     h+='<div class="f2ih"><b>'+(cr?'Долг по карте':'Остаток')+'</b><span></span></div>';
     if(x.st.bal)h+='<label class="f2ir f2ic"><input type="checkbox" data-ibal="'+si+'" checked><span>'+balTxt+'</span><em>поправить счёт</em></label>'+(x.diffH||'');
-    else h+='<div class="small">В этой выписке '+(cr?'долга':'остатка')+' нет. Впиши из приложения банка, сколько сейчас'+(cr?' долг по карте вместе с процентами':' на счёте')+', или оставь пустым.</div><div class="fr"><input data-ibalm="'+si+'" type="number" inputmode="decimal" placeholder="'+(cr?'Долг сейчас, ₽':'Остаток сейчас, ₽')+'"></div>';});
+    else h+='<div class="small">В этой выписке '+(cr?'долга':'остатка')+' нет. Впиши из приложения банка, сколько сейчас'+(cr?' долг по карте вместе с процентами':' на счёте')+', или оставь пустым.</div><div class="fr"><input data-ibalm="'+si+'" type="text" inputmode="decimal" placeholder="'+(cr?'Долг сейчас, ₽':'Остаток сейчас, ₽')+'"></div>';});
   h+='</div><div class="dlg-b"><button class="btn" data-b="no">Отмена</button><button class="btn primary" data-b="ok">Применить</button></div>';
   var d=$('#fdlg'),vw=$('#fdlgv');d.innerHTML=h;d.classList.add('on','f2impd');vw.classList.add('on');
   var X=function(key){var p=key.split(':');return {x:LS[+p[0]],i:+p[1]}};
   function close(){d.classList.remove('on','f2impd');vw.classList.remove('on');d.onclick=null;d.onchange=null;vw.onclick=null;}
-  function syncMiss(){var lk={};[].slice.call(d.querySelectorAll('[data-inew]')).forEach(function(w){var q=X(w.dataset.inew),b=q.x.res.nw[q.i],k=w.querySelector('[data-ik]').value,c=k.charAt(0)==='c'?b.all[+k.slice(1)]:null;if(c&&c.t==='own'){var xo=c.xs||q.x;lk[xo.si+':'+xo.res.miss.indexOf(c.e)]=1;}});
-    [].slice.call(d.querySelectorAll('[data-imissl]')).forEach(function(l){var on=!!lk[l.dataset.imissl];l.classList.toggle('f2ilink',on);var cb=l.querySelector('input[type=checkbox]'),sl=l.querySelector('select');if(cb){cb.disabled=on;if(on)cb.checked=false;}if(sl){sl.disabled=on;if(on)sl.value='';}l.querySelector('em').textContent=on?'связано с банком':cb?'удалить':'';});}
+  function syncMiss(){var lk={};[].slice.call(d.querySelectorAll('[data-inew]')).forEach(function(w){var q=X(w.dataset.inew),b=q.x.res.nw[q.i],k=w.querySelector('[data-ik]').value,c=k.charAt(0)==='c'?b.all[+k.slice(1)]:null;if(c&&c.t==='own'){var xo=c.xs||q.x,ix=-1;xo.res.miss.forEach(function(z,j){if(z.id===c.e.id)ix=j});lk[xo.si+':'+ix]=1;}});
+    [].slice.call(d.querySelectorAll('[data-imissl]')).forEach(function(l){var on=!!lk[l.dataset.imissl];l.classList.toggle('f2ilink',on);var cb=l.querySelector('input[type=checkbox]'),sl=l.querySelector('select');if(cb){cb.disabled=on;if(on)cb.checked=false;}if(sl){sl.disabled=on;if(on)sl.value='';}l.querySelector('em').textContent=on?'связано с банком':cb?'удалить':'';var nx=l.nextElementSibling;if(nx&&nx.classList.contains('f2xpl'))nx.style.display=on?'none':'';});}
   syncMiss();
   d.onchange=function(e){var s=e.target;if(!s.matches('[data-ik],[data-ia]'))return;var w=s.closest('[data-inew]'),q=X(w.dataset.inew),b=q.x.res.nw[q.i],k=w.querySelector('[data-ik]').value,a2=w.querySelector('[data-ia]').value,isC=k.charAt(0)==='c';
     w.querySelector('[data-ig]').style.display=(k==='exp'||k==='inc')?'':'none';w.querySelector('[data-ia]').style.display=k==='tr'?'':'none';w.querySelector('[data-inote]').style.display=k==='skip'?'none':'';
@@ -3592,10 +3638,11 @@ function f2ImpDlg(LS){F2GS=[];var jm=fset().jmap||{},C=f2SmartCtx(),used={},skip
     qa('[data-ifix]').forEach(function(c){if(!c.checked)return;var q=X(c.dataset.ifix),z=q.x.res.fix[q.i],e=z.e,p=z.what==='d'?{d:z.b.d}:{sum:z.b.sum};if(e.ev)f2JLesUpd(e,p);else fOpUpd(e.o,p);n.fix++;});
     qa('[data-itrx]').forEach(function(c){if(!c.checked)return;var p=TRX[+c.dataset.itrx];fOpAdd({ts:nts(),d:p.o.d,kind:'tr',from:p.A,to:p.B,sum:p.o.sum,title:'Перевод: '+accName(p.A)+' → '+accName(p.B),bank:1});n.tr++;});
     qa('[data-inew]').forEach(function(w){var q=X(w.dataset.inew),x=q.x,A=x.A,bo=x.res.nw[q.i],k=w.querySelector('[data-ik]').value,g=w.querySelector('[data-ig]').value,a2=w.querySelector('[data-ia]').value,note=w.querySelector('[data-inote]').value.trim(),key=bo.key,c=k.charAt(0)==='c'?bo.all[+k.slice(1)]:null;
-      if(c&&c.t==='own'){var e=c.e,p={};if(e.d!==bo.d)p.d=bo.d;if(Math.abs(e.sum-bo.sum)>0.009)p.sum=bo.sum;if(c.xs)p.acc=A;if(p.d||p.sum!=null||p.acc){if(e.ev)f2JLesUpd(e,p);else fOpUpd(e.o,p);}linked[e.id]=1;n.fix++;
-        if(key){var o=e.o;mem[key]=e.ev?{k:'c',link:{t:'les',who:String(e.ev.title||'').replace(/\s*·.*$/,'').trim()},note:note}:o.item?{k:'c',link:{t:'item',item:o.item},note:note}:o.kind==='tr'?{k:'tr',acc2:o.from===A?o.to:o.from,note:note}:o.kind==='inc'?{k:'inc',g:f2JGi(o),note:o.title||note}:{k:o.grp==='pers'?'self':o.grp==='int'?'int':o.grp==='trip'?'trip':'exp',g:o.grp||'pers',note:o.title||note};}
+      if(c&&c.t==='own'&&c.trw){var e=c.e,o=e.o,pp={};pp[c.trw]=A;var fr=c.trw==='from'?A:o.from,to=c.trw==='to'?A:o.to;pp.title='Перевод: '+accName(fr)+' → '+accName(to);pp.bank=1;fOpUpd(o,pp);linked[e.id]=1;n.fix++;return;}
+      if(c&&c.t==='own'){var e=c.e,p={};if(e.d!==bo.d)p.d=bo.d;if(Math.abs(e.sum-bo.sum)>0.009)p.sum=bo.sum;if(c.xs||c.mv)p.acc=A;if(p.d||p.sum!=null||p.acc){if(e.ev)f2JLesUpd(e,p);else fOpUpd(e.o,p);}linked[e.id]=1;n.fix++;
+        if(f2MemOk(key,'c',bo)){var o=e.o;mem[key]=e.ev?{k:'c',link:{t:'les',who:String(e.ev.title||'').replace(/\s*·.*$/,'').trim()},note:note}:o.item?{k:'c',link:{t:'item',item:o.item},note:note}:o.kind==='tr'?{k:'tr',acc2:o.from===A?o.to:o.from,note:note}:o.kind==='inc'?{k:'inc',g:f2JGi(o),note:o.title||note}:{k:o.grp==='pers'?'self':o.grp==='int'?'int':o.grp==='trip'?'trip':'exp',g:o.grp||'pers',note:o.title||note};}
         return;}
-      if(key)mem[key]=c?{k:'c',g:g,note:note,link:c.t==='les'?{t:'les',who:c.who}:c.t==='item'?{t:'item',item:c.x.it.id}:c.t==='loan'?{t:'loan',loan:c.x.L.id}:{t:c.t,occ:c.x.occ,title:c.x.title}}:{k:k,g:k==='self'?'pers':g,acc2:a2,note:note};
+      if(f2MemOk(key,k,bo))mem[key]=c?{k:'c',g:g,note:note,link:c.t==='les'?{t:'les',who:c.who}:c.t==='item'?{t:'item',item:c.x.it.id}:c.t==='loan'?{t:'loan',loan:c.x.L.id}:{t:c.t,occ:c.x.occ,title:c.x.title}}:{k:k,g:k==='self'?'pers':g,acc2:a2,note:note};
       if(k==='skip')return;
       if(c){var z=c.x;
         if(c.t==='les'&&f2PayDue(c.who,c.k,A,bo.d,bo.sum,note)){}
@@ -3611,17 +3658,20 @@ function f2ImpDlg(LS){F2GS=[];var jm=fset().jmap||{},C=f2SmartCtx(),used={},skip
       else if(k==='trip')fOpAdd({ts:nts(),d:bo.d,kind:'exp',grp:'trip',title:'Проезд до офиса',note:note,sum:bo.sum,acc:A,bank:1});
       else fOpAdd({ts:nts(),d:bo.d,kind:'exp',grp:k==='self'?'pers':g,title:note||(k==='self'?'На себя':'Расход'),note:note,sum:bo.sum,acc:A,bank:1});n.nw++;});
     Object.keys(evAdd).forEach(function(dk){f2EvPut(dk,((S.events[dk]||{}).items||[]).concat(evAdd[dk]))});
-    qa('[data-imv]').forEach(function(sl){if(!sl.value||sl.disabled)return;var q=X(sl.dataset.imv),e=q.x.res.miss[q.i];if(linked[e.id])return;if(e.ev)f2JLesUpd(e,{acc:sl.value});else fOpUpd(e.o,{acc:sl.value});n.fix++;});
-    qa('[data-imiss]').forEach(function(c){if(!c.checked||c.disabled)return;var q=X(c.dataset.imiss),e=q.x.res.miss[q.i];if(linked[e.id])return;if(e.ev)f2EvPut(e.d,((S.events[e.d]||{}).items||[]).filter(function(z){return z.ts!==e.ev.ts}));else fOpDel(e.o.d.slice(0,7),e.o.ts);n.del++;});
+    var gone={};qa('[data-imv]').forEach(function(sl){if(!sl.value||sl.disabled)return;var q=X(sl.dataset.imv),e=q.x.res.miss[q.i];if(linked[e.id]||gone[e.id])return;
+      if(sl.value==='__del'){gone[e.id]=1;if(e.ev)f2EvPut(e.d,((S.events[e.d]||{}).items||[]).filter(function(z){return z.ts!==e.ev.ts}));else fOpDel(e.o.d.slice(0,7),e.o.ts);n.del++;return;}
+      if(sl.value==='__unpaid'){if(e.ev){gone[e.id]=1;f2JLesUpd(e,{unpaid:true,acc:'',paidD:''});n.fix++;}return;}
+      if(e.ev)f2JLesUpd(e,{acc:sl.value});else fOpUpd(e.o,{acc:sl.value});n.fix++;});
+    qa('[data-imiss]').forEach(function(c){if(!c.checked||c.disabled)return;var q=X(c.dataset.imiss),e=q.x.res.miss[q.i];if(linked[e.id]||gone[e.id])return;gone[e.id]=1;if(e.ev)f2EvPut(e.d,((S.events[e.d]||{}).items||[]).filter(function(z){return z.ts!==e.ev.ts}));else fOpDel(e.o.d.slice(0,7),e.o.ts);n.del++;});
     qa('[data-iog]').forEach(function(sl){var g=F2GS[+sl.dataset.iog];if(!g||sl.value===g.cur)return;var o=g.o,v=sl.value,p={},mk=null;
       if(g.inc){p.src=v;mk={k:'inc',g:v,note:o.title||''};}
       else{var gg=v==='self'?'pers':v==='trip'?'trip':v==='int'?'int':v.slice(2);p.grp=gg;if(v==='trip')p.title='Проезд до офиса';else if(v==='int')p.title='Проценты по кредитке';else if(o.grp==='trip'||o.grp==='int')p.title=o.note||'Расход';mk=v==='self'?{k:'self',g:'pers',note:o.note||o.title||''}:v==='trip'||v==='int'?{k:v,g:'pers',note:o.note||''}:{k:'exp',g:gg,note:o.note||o.title||''};}
       fOpUpd(o,p);var kk=f2JKey(g.desc);if(kk&&mk)mem[kk]=mk;n.grp=(n.grp||0)+1;});
     fSetSave({jmap:mem});
     LS.forEach(function(x){var a1=S.fin.acc[x.A],target=null,D=todayKey(),cb=d.querySelector('[data-ibal="'+x.si+'"]'),mi=d.querySelector('[data-ibalm="'+x.si+'"]');
-      if(cb&&cb.checked&&x.bv!=null){target=x.bv;D=x.st.bal.d;}else if(mi&&mi.value!==''){var mv=+mi.value;target=x.cr?-Math.abs(mv):mv;D=todayKey();}
+      if(cb&&cb.checked&&x.bv!=null){target=x.bv;D=x.st.bal.d;}else if(mi&&mi.value.trim()!==''&&isFinite(+mi.value.replace(/\s/g,'').replace(',','.'))){var mv=+mi.value.replace(/\s/g,'').replace(',','.');target=x.cr?-Math.abs(mv):mv;D=todayKey();}
       var cf=x.st.from||x.st.ops.reduce(function(m,o){return o.d<m?o.d:m},'9999'),ct=x.st.to||x.st.ops.reduce(function(m,o){return o.d>m?o.d:m},''),cv=(a1&&x.st.ops.length&&cf<='9999'&&ct)?{cov:covAdd(a1.cov,cf,ct)}:{};
-      if(target!=null&&a1){var now=accBal(a1)+(target-accBalAt(a1,D));fSave('acc',Object.assign({},a1,x.cr?{debt:Math.max(0,Math.round(-now*100)/100),bal:0,intPend:0}:{bal:Math.round(now*100)/100},cv,{asOf:Math.max(Date.now(),T0+sq)+5,updated:Date.now()}));n.acc++;}
+      if(target!=null&&a1){var now=accBal(a1)+(target-accBalAt(a1,D)),yk=addK(todayKey(),-1);fSave('acc',Object.assign({},a1,x.cr?{debt:Math.max(0,Math.round(-now*100)/100),bal:0,intPend:0}:{bal:Math.round(now*100)/100},cv,{asOf:Math.max(Date.now(),T0+sq)+5,balD:D<yk?D:yk,updated:Date.now()}));n.acc++;}
       else if(a1&&cv.cov)fSave('acc',Object.assign({},a1,cv,{updated:Date.now()}));});
     LS.forEach(function(x){var ids=(x.st.ids||[]),a2=S.fin.acc[x.A];if(!a2||!ids.length)return;var u=(a2.ids||[]).slice();ids.forEach(function(q){if(u.indexOf(q)<0)u.push(q)});if(u.length!==(a2.ids||[]).length)fSave('acc',Object.assign({},a2,{ids:u}));});
     F2SV={};close();renderAll();toast('Сверено: в плане отмечено '+n.link+', поправлено '+n.fix+(n.grp?', группа поменялась у '+n.grp:'')+', добавлено '+n.nw+(n.tr?', переводов '+n.tr:'')+(n.conv?', стало переводом '+n.conv:'')+(n.del?', удалено '+n.del:'')+(n.acc?', счетов поправлено '+n.acc:''));};}
@@ -3777,7 +3827,8 @@ function incNowForm(){var names=tutorNames();fForm({title:'Доход',text:'Д�
     {k:'src',type:'select',value:'tutor',opts:[['salary','Источник: Работа'],['tutor','Источник: Репетиторство'],['biz','Источник: Бизнес'],['home','Источник: Дом'],['pers','Источник: Личное'],['gift','Источник: Подарки на праздники'],['loan','Взял в долг'],['adv','Предоплата: должен услугу']]},
     {k:'who',type:'select',value:names[0]||'',opts:names.map(function(n){return [n,'Ученик: '+n]}).concat([['Занятие','Ученик: другой']]),show:'src=tutor'},
     {k:'party',label:'У кого занял',show:'src=loan'},{k:'lg',type:'select',value:'pers',opts:FG2.map(function(z){return [z,'Группа: '+FG2N[z]]}),show:'src=loan'},{k:'payer',label:'Кто заплатил вперёд',show:'src=adv'}].concat(f2DueFields(null,true,'src=loan'),f2DueFields(null,true,'src=adv',true).map(function(f){return Object.assign({},f,{k:f.k+'2',show:f.show&&f.show.replace('dm=','dm2=')})}),[
-    {k:'note',label:'Комментарий'},{k:'acc',type:'select',value:incDef(incAcc()),opts:accOptsInc(),show:'src=tutor|biz|home|pers|gift|loan|adv'},{k:'accS',type:'select',value:incDef(salAcc()),opts:accOptsInc(),show:'src=salary'},{k:'d',type:'date',label:'Когда пришло',value:todayKey()}]),ok:'Записать',
+    {k:'note',label:'Комментарий'},{k:'acc',type:'select',value:incDef(names[0]?pupilAcc(names[0]):incAcc()),opts:accOptsInc(),show:'src=tutor|biz|home|pers|gift|loan|adv'},{k:'accS',type:'select',value:incDef(salAcc()),opts:accOptsInc(),show:'src=salary'},{k:'d',type:'date',label:'Когда пришло',value:todayKey()}]),ok:'Записать',
+  onch:function(k,r,dl){if((k==='who'||k==='src')&&r.src==='tutor'){var s=dl.querySelector('[data-k="acc"]'),pa=incDef(r.who&&r.who!=='Занятие'?pupilAcc(r.who):incAcc());if(s)s.value=pa;}},
   check:function(r){if(!r.sum)return 'Впиши сумму';if(r.src==='loan'&&!r.party)return 'Напиши, у кого занял';if(r.src==='adv'&&!r.payer)return 'Напиши, кто заплатил вперёд';},
   save:function(r){var d=r.d||todayKey(),v=+r.sum;if(r.src==='tutor'){incomeAdd(d,v,r.who||'Занятие',r.note||'',r.acc);toast('+'+rub(v)+' · ученики (видно и в «Репетиторстве»)');return;}
     if(r.src==='loan'){var L=Object.assign({id:fid('l'),loan:'owe',who:r.party,sum:v,d:d,note:r.note||'',acc:r.acc,grp:r.lg||'pers',wait:(r.dm||'none')==='none',created:Date.now()},f2DueVal(r));fSave('inc',L);fOpAdd({d:d,kind:'inc',src:'loan',loan:L.id,title:'Взял в долг · '+r.party,note:r.note,sum:v,acc:r.acc});toast('Долг: '+r.party+' · '+rub(v)+(L.wait?' · бессрочно, стоит в целях':''));return;}
@@ -3931,13 +3982,15 @@ function f2GSel(e,desc,A){var o=e.o;if(!o||e.ev)return e.ev?'<div class="small f
 function f2DiffH(x,TRX,cur){var a=x.a,cr=x.cr,D=x.st.bal.d,res=x.res,A=x.A,delta=cur-x.bv;if(Math.abs(delta)<1)return '<div class="small f2dif ok">Совпадает с банком.</div>';
   var sg=function(dir,s){return dir==='in'?s:-s},P=[];
   var nwS=0;res.nw.forEach(function(b){if(b.d<=D)nwS-=sg(b.dir,b.sum)});TRX.forEach(function(p){if(p.A===A&&p.o.d<=D)nwS+=p.o.sum;if(p.B===A&&p.i.d<=D)nwS-=p.i.sum;});
-  var msS=0;res.miss.forEach(function(e){if(e.d>D)return;msS+=e.t==='in'?e.sum:e.t==='out'?-e.sum:(e.o&&e.o.from===A?-e.sum:e.sum);});
-  var fxS=0;res.fix.forEach(function(z){if(z.what==='s')fxS+=(z.e.sum-z.b.sum)*(z.b.dir==='in'?1:-1);});
-  var trS=0;if(A===tripAcc()){var ak=key(new Date(a.asOf||0)),tc=+fset().tripCost||0;Object.keys(S.visits||{}).forEach(function(v){if(S.visits[v]&&v>ak&&v<=D)trS-=tc;});}
-  var inS=cr?-f2IntSum(a,''):0,unk=delta-nwS-msS-fxS-trS-inS;
+  var inB=function(e){return e.ev?snapIn(a,e.ev.ts,e.ev.paidD||e.d):e.o?snapIn(a,e.o.ts,e.o.d):true};
+  var msS=0;res.miss.forEach(function(e){if(e.d>D||!inB(e))return;msS+=e.t==='in'?e.sum:e.t==='out'?-e.sum:(e.o&&e.o.from===A?-e.sum:e.sum);});
+  var fxS=0;res.fix.forEach(function(z){if(z.what==='s'&&inB(z.e))fxS+=(z.e.sum-z.b.sum)*(z.b.dir==='in'?1:-1);});
+  var trS=0;if(A===tripAcc()){var ak=snapK(a),tc=+fset().tripCost||0;Object.keys(S.visits||{}).forEach(function(v){if(S.visits[v]&&v>ak&&v<=D)trS-=tc;});}
+  var inS=cr?-f2IntSum(a,''):0,ltS=0,ak0=key(new Date(a.asOf||0)),mn=mainAcc();if(a.asOf&&!a.balD){fOps().forEach(function(o){if(o.base||o.kind==='goal'||!o.d||o.d>=ak0||!snapIn(a,o.ts,o.d))return;if(o.kind==='tr'){if(o.from===A)ltS-=+o.sum||0;if(o.to===A)ltS+=+o.sum||0;}else if((o.acc||mn)===A)ltS+=o.kind==='inc'?(+o.sum||0):-(+o.sum||0);});}
+  var unk=delta-nwS-msS-fxS-trS-inS-ltS;
   var L=function(t,v,why){if(Math.abs(v)>=1)P.push('<div class="f2difr"><span>'+t+(why?' <em>'+why+'</em>':'')+'</span><b>'+rub(Math.abs(Math.round(v)))+'</b></div>');};
   L('Операции из выписки, которых нет в дашборде',nwS,'добавятся после «Применить»');L('Мои записи, которых нет в банке',msS,'реши в блоке выше');L('Суммы отличаются',fxS,'поправятся по банку');
-  L('Прикидка проезда',trS,'до выписки дашборд ставит по '+rubN(+fset().tripCost||0)+' за офисный день');L('Проценты, начисленные дашбордом',inS,'примерно, банк может считать иначе');L('Не объяснено',unk,Math.abs(unk)>=1?'проверь в приложении банка':'');
+  L('Прикидка проезда',trS,'до выписки дашборд ставит по '+rubN(+fset().tripCost||0)+' за офисный день');L('Проценты, начисленные дашбордом',inS,'примерно, банк может считать иначе');L('Записано задним числом после прошлой сверки',ltS,'банк это уже учёл, дашборд посчитал второй раз — «поправить счёт» исправит');L('Не объяснено',unk,Math.abs(unk)>=1?'проверь в приложении банка':'');
   var top=cr?(delta>0?'долг в дашборде меньше, чем в банке, на ':'долг в дашборде больше, чем в банке, на '):(delta>0?'в дашборде больше, чем в банке, на ':'в дашборде меньше, чем в банке, на ');
   return '<div class="f2dif"><div class="f2difh">Разница с банком: '+top+rub(Math.abs(Math.round(delta)))+'</div>'+P.join('')+'</div>';}
 
