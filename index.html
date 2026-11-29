@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="icon.png">
 <link id="sp-img" rel="apple-touch-startup-image" media="screen and (device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash-dark.png">
 
-<script>window.APP_VER='1795979954';(function(){var r=document.documentElement;try{if(Date.now()-(+sessionStorage.getItem('kc-unl')||0)>300000)r.classList.add('lk-on');}catch(e){r.classList.add('lk-on');}})();(function(){var r=document.documentElement;r.setAttribute('data-calm','');try{var L=JSON.parse(localStorage.getItem('kc-look')||'null');if(L)['font','bg','pat','date','hov','fly','xhov','open','ico'].forEach(function(k){if(typeof L[k]==='string'&&/^[a-z0-9]{1,12}$/.test(L[k]))r.setAttribute('data-'+k,L[k]);});}catch(e){}})()</script>
+<script>window.APP_VER='1795981316';(function(){var r=document.documentElement;try{if(Date.now()-(+sessionStorage.getItem('kc-unl')||0)>300000)r.classList.add('lk-on');}catch(e){r.classList.add('lk-on');}})();(function(){var r=document.documentElement;r.setAttribute('data-calm','');try{var L=JSON.parse(localStorage.getItem('kc-look')||'null');if(L)['font','bg','pat','date','hov','fly','xhov','open','ico'].forEach(function(k){if(typeof L[k]==='string'&&/^[a-z0-9]{1,12}$/.test(L[k]))r.setAttribute('data-'+k,L[k]);});}catch(e){}})()</script>
 <script>(function(){var r=document.documentElement,sa=navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone),(display-mode: fullscreen),(display-mode: minimal-ui)').matches)||/[#&]k=/.test(location.hash)||/[?&]splash/.test(location.search);if(!sa)return;var pt=function(dt){var h=dt.getHours();return (h>=5&&h<17)?'light':'dark';},th=pt(new Date());try{var man=localStorage.getItem('kc-theme'),at=+localStorage.getItem('kc-theme-at')||0;if((man==='light'||man==='dark')&&at&&pt(new Date(at))===th)th=man;}catch(e){}if(!r.getAttribute('data-theme'))r.setAttribute('data-theme',th);r.classList.add('sp-on');var li=document.getElementById('sp-img');if(li)li.setAttribute('href','splash-'+th+'.png');})()</script>
 <style>:root.lk-on body>*:not(#lock):not(#splash):not(.scene):not(script):not(svg){visibility:hidden!important}:root.sp-on .shell,:root.sp-on .scene,:root.sp-on .bottomrail{visibility:hidden!important}:root.sp-on{background:#090b12}:root.sp-on[data-theme="light"]{background:#eef0f5}</style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Onest:wght@400;500;600;700&family=Nunito:wght@400;500;600;700;800&display=swap">
@@ -1154,6 +1154,7 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adju
 .f2mem{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:8px 0}.f2mem>div{flex:1;min-width:0;display:flex;flex-direction:column;font-size:14px}.f2mem span{color:var(--ink-muted);font-size:13px}
 .f2mem .btn{padding:4px 12px;font-size:12px}.f2mem .x2{font:inherit;width:26px;height:26px;border-radius:50%;border:1px solid var(--glass-border);background:transparent;color:var(--ink-muted);cursor:pointer}
 .fk .small.d.f2rs{display:block;margin-top:-6px}
+.fk .f2rtop{align-self:flex-start;margin-top:2px}
 
 /* ================= v112: внешний вид ================= */
 /* шрифты */
@@ -3077,8 +3078,15 @@ function f2IntP(P,t,isCur,fut){var R0={sum:0,paid:0,left:0,act:0,acc:0,daily:0,n
     else if(fut)rest=daily*(dBetween(P.a,P.b)+1);
     R0.acc+=ac;R0.left+=rest;R0.daily+=daily;R0.cards.push({a:a,daily:daily,rate:+a.rate});});
   R0.acc=Math.round(R0.acc);R0.left=Math.round(R0.left);R0.paid=R0.act+R0.acc;R0.sum=R0.paid+R0.left;return R0;}
-var F2RL=3;
-function f2ResTxt(m){var r=m.rs;if(!r||!r.full)return '';if(r.rel)return 'запас добавлен к последним дням';return 'запас '+rubN(Math.max(0,r.left))+' из '+rubN(r.full)+' ₽';}
+var F2RD='2026-11-29';
+function f2ResSum(k){return fOps().filter(function(o){return o.d===k&&o.res&&o.kind==='exp'&&o.grp==='pers'}).reduce(function(s,o){return s+(+o.sum||0)},0);}
+/* храповик: бюджет «на себя» нового периода — по реальным тратам прошлого, вверх сам не растёт */
+function f2PM(P){var st=fset(),H=st.persHist||{},base=+st.persMonth||46500;if(H[P.nm]!=null)return +H[P.nm];if(P.b<=f2Per(F2RD).b)return base;
+  if(P.a>todayKey())return f2PM(f2Per(todayKey()));var Pp=f2Per(addK(P.a,-1)),prev=f2PM(Pp),R=Pp.b<F2RD?0:(st.persRes!=null?+st.persRes||0:6000),act=0;
+  for(var k=Pp.a;k<=Pp.b;k=addK(k,1))act+=persSpent(k)-f2ResSum(k);var allow=prev-R;if(act>=allow)return prev;
+  return Math.max((+st.persMin||500)*30,Math.floor((prev-(allow-act)/2)/100)*100);}
+function f2KopAll(){var s=0;for(var off=-1;off>-24;off--){var P=f2PerOff(off);if(P.b<F2RD)break;s+=f2Plan(off).rs.kopEnd;}return s+f2Plan(0).rs.kop;}
+function f2ResTxt(m){var r=m.rs;if(!r)return '';var a=[];if(r.full)a.push('запас '+rubN(Math.max(0,r.left))+' ₽');if(r.kop)a.push('в копилку +'+rubN(r.kop)+' ₽');return a.join(' · ');}
 function f2SavH(m){if(m.sav==null||!Math.round(m.sav))return '';var v=m.sav;return '<span class="f2sav '+(v>0?'ok':'bad')+'">'+(v>0?'Сэкономлено ':'Перерасход ')+rubN(Math.abs(v))+' ₽</span>';}
 function f2Plan(off){off=off==null?0:off;var sig=off+'|'+todayKey()+'|'+Math.floor(Date.now()/60000)+'|'+JSON.stringify([S.fin,S.events,S.visits,S.settings.tutors,(S.placed||{})]).length;if(F2C.v===sig&&F2C.m)return F2C.m;
   var t0=todayKey(),P=f2PerOff(off),isCur=P.a<=t0&&t0<=P.b,fut=P.a>t0,t=isCur?t0:fut?P.a:P.b,st=fset(),start=st.start||'2000-01-01',days=dBetween(P.a,P.b)+1,left=isCur?Math.max(1,dBetween(t,P.b)+1):days,a0=start>P.a&&start<=P.b?start:P.a,dEff=dBetween(a0,P.b)+1;
@@ -3096,20 +3104,24 @@ function f2Plan(off){off=off==null?0:off;var sig=off+'|'+todayKey()+'|'+Math.flo
     if(L.d>=P.a&&L.d<=P.b){IN+=+L.sum||0;LIN.push(L);}
     I.ops.forEach(function(o){if(o.d>=P.a&&o.d<=P.b)LEX+=+o.sum||0;});
     if(!I.done){var DL=f2DueP(L);if(isCur){if(!DL||DL.mk<=P.mk)LEX+=I.left;}else if(fut){if(DL&&DL.mk===P.mk)LEX+=I.left;}}});EX+=LEX;
-  var norm=Math.round((+st.persMonth||46500)*dEff/days),minD=+st.persMin||500,avail=IN-EX,spentP=f2Spent(P.a,t<P.b?t:P.b),spentT=isCur?persSpent(t):0,spentB=spentP-spentT;
+  var pm=f2PM(P),norm=Math.round(pm*dEff/days),minD=+st.persMin||500,avail=IN-EX,spentP=f2Spent(P.a,t<P.b?t:P.b),spentT=isCur?persSpent(t):0,spentB=spentP-spentT;
   var normal=avail>=norm,persPlan=normal?norm:Math.max(avail,minD*dEff,spentP),res=avail-persPlan,surplus=normal?avail-norm:0;
-  /* v156: запас на непредвиденное — часть «на себя», не раздаётся по дням; перерасход дня сначала берётся из него; в последние F2RL дня остаток запаса раздаётся */
-  var rD=st.persResD||'2026-11-29',rA=rD>a0?rD:a0,R0=Math.round((st.persRes!=null?+st.persRes||0:6000)*(rD>P.a?1:dEff/days));if(rA>P.b)R0=0;if(!normal)R0=Math.min(R0,Math.max(0,persPlan-minD*dEff));R0=Math.max(0,Math.min(R0,persPlan));
-  var pool=persPlan-R0,rLeft=R0,rUsed=0,rRel=false;
-  if(isCur){for(var kq=a0;kq<t;kq=addK(kq,1)){if(kq<rA){pool-=persSpent(kq);continue;}var dl=dBetween(kq,P.b)+1;if(dl<=F2RL&&rLeft>0){pool+=rLeft;rLeft=0;rRel=true;}var al=Math.max(0,Math.floor(pool/dl/10)*10),sq=persSpent(kq);if(sq>al&&rLeft>0){var uq=Math.min(sq-al,rLeft);rLeft-=uq;rUsed+=uq;pool-=sq-uq;}else pool-=sq;}
-    if(left<=F2RL&&rLeft>0){pool+=rLeft;rLeft=0;rRel=true;}}
-  var perDay=Math.max(0,Math.floor(pool/left/10)*10),today0=perDay-spentT,rT=(isCur&&today0<0&&rLeft>0)?Math.min(-today0,rLeft):0,today=today0+rT,sav=isCur?Math.round(persPlan/dEff*Math.max(0,dBetween(a0,t))-spentB):null;
-  var RS={full:R0,left:rLeft-rT,used:rUsed+rT,today:rT,rel:rRel};
+  /* v157: запас — только по галочке «Экстренно» (o.res) или кнопке «Добрать до минимума»; половина недотраченного за день — в копилку; неистраченный запас в конце периода — в копилку */
+  var rD=st.persResD||F2RD,rA=rD>a0?rD:a0,R0=Math.round((st.persRes!=null?+st.persRes||0:6000)*(rD>P.a?1:dEff/days));if(rA>P.b)R0=0;if(!normal)R0=Math.min(R0,Math.max(0,persPlan-minD*dEff));R0=Math.max(0,Math.min(R0,persPlan));
+  var pool=persPlan-R0,rLeft=R0,rUsed=0,kop=0,past=!isCur&&!fut,end=isCur?t:past?addK(P.b,1):P.a,TP=((st.resTop||{})[P.nm])||[];
+  var topOn=function(k){TP.forEach(function(x){if(x.d===k&&rLeft>0){var a=Math.min(+x.sum||0,rLeft);rLeft-=a;rUsed+=a;pool+=a;}})};
+  for(var kq=a0;kq<end;kq=addK(kq,1)){var sq=persSpent(kq);if(kq<rA){pool-=sq;continue;}topOn(kq);var dl=dBetween(kq,P.b)+1,al=Math.max(0,Math.floor(pool/dl/10)*10),rq=Math.min(f2ResSum(kq),rLeft);rLeft-=rq;rUsed+=rq;var nq=sq-rq;
+    if(nq<al){var hv=Math.floor((al-nq)/20)*10;kop+=hv;pool-=nq+hv;}else pool-=nq;}
+  var rT=0;if(isCur&&t>=rA){topOn(t);rT=Math.min(f2ResSum(t),rLeft);rLeft-=rT;rUsed+=rT;}
+  var perDay=Math.max(0,Math.floor(pool/left/10)*10),today=perDay-(spentT-rT),sav=isCur?Math.round(persPlan/dEff*Math.max(0,dBetween(a0,t))-spentB):null;
+  var need=(isCur&&rLeft>0&&perDay<minD)?Math.min(rLeft,Math.ceil((minD*left-pool)/10)*10):0;
+  if(need&&Math.floor((pool+need)/left/10)*10<=perDay)need=0;
+  var RS={full:R0,left:rLeft,used:rUsed,today:rT,kop:kop,kopEnd:past?kop+rLeft:kop,need:need,needPd:need?Math.max(0,Math.floor((pool+need)/left/10)*10):0,ops:fOps().filter(function(o){return o.res&&o.kind==='exp'&&o.grp==='pers'&&o.d>=P.a&&o.d<=P.b})};
   var dIn=0,dOut=0;for(var kk=a0;kk<=t;kk=addK(kk,1))lessonsLogged(kk).forEach(function(e){dIn+=+e.sum||0});fOps().forEach(function(o){if(o.d<a0||o.d>t||f2LoanOp(o))return;if(o.kind==='inc')dIn+=+o.sum||0;else if(o.kind==='pay'||o.kind==='exp'||o.kind==='day')dOut+=+o.sum||0;});Object.keys(S.visits||{}).forEach(function(k){if(k>=a0&&k<=t)dOut+=tripEst(k)});
   var goals=f2Goals().map(function(g){return {g:g,i:f2GoalInfo(g)}}),cur=null;goals.forEach(function(x){if(!cur&&!x.i.perm&&!x.i.done)cur=x;});
   var next=null;if(isCur)rows.forEach(function(r){r.oc.forEach(function(o){if(!o.paid&&o.d&&o.d>=t&&(!next||o.d<next.d))next={d:o.d,title:r.it.title,sum:o.sum-(o.part||0)};})});
   var loans=f2LoansIn(P,isCur,fut);
-  var m={t:t,off:off,int:INT,sav:sav,loans:loans,lin:LIN,isCur:isCur,dEff:dEff,fut:fut,start:start,P:P,days:days,left:left,sal:sal,tut:tut,grp:grp,incs:incs,oth:oth,othL:othL,IN:IN,GOT:GOT,rows:rows,gp:gp,xs:xs,EX:EX+persPlan,EXf:EX,PAID:PAID+spentP,capD:GOT-(PAID+spentP),dIn:GOT,dOut:PAID+spentP,capOld:dIn-dOut,norm:norm,minD:minD,avail:avail,normal:normal,persPlan:persPlan,spentP:spentP,spentT:spentT,rs:RS,res:res,surplus:surplus,perDay:perDay,today:today,cap:fCap(),goals:goals,cur:cur,next:next};
+  var m={t:t,off:off,int:INT,sav:sav,loans:loans,lin:LIN,isCur:isCur,dEff:dEff,fut:fut,start:start,P:P,days:days,left:left,sal:sal,tut:tut,grp:grp,incs:incs,oth:oth,othL:othL,IN:IN,GOT:GOT,rows:rows,gp:gp,xs:xs,EX:EX+persPlan,EXf:EX,PAID:PAID+spentP,capD:GOT-(PAID+spentP),dIn:GOT,dOut:PAID+spentP,capOld:dIn-dOut,norm:norm,minD:minD,avail:avail,normal:normal,persPlan:persPlan,pm:pm,spentP:spentP,spentT:spentT,rs:RS,res:res,surplus:surplus,perDay:perDay,today:today,cap:fCap(),goals:goals,cur:cur,next:next};
   F2C={v:sig,m:m};return m;}
 function f2PlanV(){return f2Plan(f2off)}
 
@@ -3128,8 +3140,7 @@ function f2Fc(mm,t,F){var T1=addK(t,1),P=mm.P,add=function(d,v,lab){if(!v)return
   mm.gp.forEach(function(r){if(!r.done)add(P.a,-r.sum,'pay')});
   if(mm.isCur&&mm.tut.due)add(T1,mm.tut.due);
   if(mm.int&&mm.int.daily){for(var ji=(P.a>T1?P.a:T1);ji<=P.b;ji=addK(ji,1))add(ji,-mm.int.daily);}
-  if(mm.isCur){if(mm.today>0)add(T1,-mm.today);for(var j=T1;j<=P.b;j=addK(j,1))add(j,-mm.perDay);
-    if(mm.rs&&mm.rs.left>0){var rd=[];for(var j2=T1;j2<=P.b;j2=addK(j2,1))if(dBetween(j2,P.b)+1<=F2RL)rd.push(j2);if(!rd.length)rd=[P.b];rd.forEach(function(j3){add(j3,-mm.rs.left/rd.length)});}}
+  if(mm.isCur){if(mm.today>0)add(T1,-mm.today);for(var j=T1;j<=P.b;j=addK(j,1))add(j,-mm.perDay);}
   else{var pd=mm.persPlan/mm.days;for(var q=P.a;q<=P.b;q=addK(q,1))add(q,-pd);}}
 function f2SeriesR(a,b,offMax){var t=todayKey(),A=f2Act(),N=f2Net(),out=[],k,v;
   if(a<=t){var back={};v=N;for(k=t;k>=a;k=addK(k,-1)){back[k]=v;v-=A[k]||0;}for(k=a;k<=(b<t?b:t);k=addK(k,1))out.push({k:k,N:back[k],fc:false,sal:false,pay:0});}
@@ -3248,7 +3259,7 @@ function f2ExpCol(m){var h='',P=m.P;FG2.forEach(function(g){var R=m.rows.filter(
     if(g==='pers'&&m.int&&m.int.sum>0){var IN2=m.int;h+=f2R('int','Проценты по кредитке',IN2.sum,{tag:IN2.left?'примерно':'начислено',bar:IN2.sum?IN2.paid/IN2.sum*100:0,
       body:(IN2.acc?f2Line('Набежало с последней сверки',rub(IN2.acc)):'')+(IN2.act?f2Line('Списал банк',rub(IN2.act)):'')+(IN2.left?f2Line('Ещё набежит до конца периода',rub(IN2.left)):'')+(IN2.daily?f2Line('В день сейчас',rub(Math.round(IN2.daily))):'')+'<div class="small f2n">Считается само по ставке карты, не из «на себя». Каждая загруженная выписка ставит точный долг из банка.</div>'});}
     if(g==='pers'){h+=f2R('pers','На себя',m.persPlan,{tag:m.normal?'потрачено '+rubN(m.spentP):'минимум',bar:m.persPlan?m.spentP/m.persPlan*100:0,
-      body:f2Line('План на период',rub(m.persPlan)+(m.normal?'':' · режим минимальных трат'))+f2Line('Обычно',rub(+fset().persMonth||46500)+' в месяц'+(m.dEff<m.days?' · с начала учёта '+rub(m.norm):''))+(m.normal?'':f2Line('Минимум',rub(m.minD)+' в день'))+(m.rs&&m.rs.full?f2Line('Запас на непредвиденное',m.rs.rel?'добавлен к последним дням':rub(Math.max(0,m.rs.left))+' из '+rub(m.rs.full)+(m.rs.used>0?' · взято '+rub(m.rs.used):'')):'')+f2Line('Потрачено',rub(m.spentP))+(m.sav!=null&&Math.round(m.sav)?f2Line(m.sav>0?'Сэкономлено':'Перерасход',rub(Math.abs(m.sav))):'')+f2Line('Сегодня можно',rub(Math.max(0,m.today))),
+      body:f2Line('План на период',rub(m.persPlan)+(m.normal?'':' · режим минимальных трат'))+f2Line('Обычно',rub(m.pm)+' в месяц · дальше по твоим тратам, вверх не растёт'+(m.dEff<m.days?' · с начала учёта '+rub(m.norm):''))+(m.normal?'':f2Line('Минимум',rub(m.minD)+' в день'))+(m.rs&&m.rs.full?f2Line('Запас на экстренное',rub(Math.max(0,m.rs.left))+' из '+rub(m.rs.full)+(m.rs.used>0?' · взято '+rub(m.rs.used):'')):'')+(m.rs?m.rs.ops.map(function(o){return f2Line('Из запаса · '+ddmm(o.d),rub(+o.sum||0)+' — '+esc(o.note||o.title||''))}).join(''):'')+(m.rs&&(m.rs.full||m.rs.kop)?f2Line('Копилка за период','+'+rub(m.rs.kopEnd)+(m.isCur&&m.rs.left>0?' · запас, если не понадобится, тоже уйдёт сюда':'')):'')+(m.rs&&m.isCur?f2Line('Всего в копилке с '+ddmm(F2RD),'+'+rub(f2KopAll())):'')+f2Line('Потрачено',rub(m.spentP))+(m.sav!=null&&Math.round(m.sav)?f2Line(m.sav>0?'Сэкономлено':'Перерасход',rub(Math.abs(m.sav))):'')+f2Line('Сегодня можно',rub(Math.max(0,m.today))),
       acts:f2B('day','Итог дня','pri')+f2B('exp','Расход')+f2B('incset','Править')});}});
   if(m.gp.length){h+='<div class="f2gh"><span>Цели</span><span>'+rubN(m.gp.reduce(function(s,r){return s+r.sum},0))+' ₽</span></div>';
     m.gp.forEach(function(r){h+=f2R(r.k,'В цель «'+r.g.title+'»',r.sum,{done:r.done,tag:r.done?'отложено':'',body:'<div class="small f2n">'+(r.g.goal==='perm'?'Постоянная цель: это реальный расход в этом периоде.':r.g.goal==='cards'?'Переводишь на кредитку, пока есть долг, потом откладываешь в резерв.':'Деньги остаются на твоём счёте, но отмечены за целью.')+'</div>',
@@ -3757,7 +3768,7 @@ function finRender(){if(!finOn)return;var box=$('#fin-body');if(!box)return;var 
     +'<section class="fkpis f3 span12">'
     +'<div class="glass fcard card3d kpi fk" style="--i:1"><div class="top"><span class="label">Итог плана</span></div><div class="val"><span class="numeral-s '+(m.res<0?'neg':m.surplus>0?'pos':'')+'">'+(m.res>0?'+':'')+rubN(m.res)+'</span><span class="small u">₽</span></div><span class="small d'+(m.res<0?' crit':'')+'">'+(m.normal?(m.surplus>0?'сверху остаётся, можно направить в цель':'план сходится в ноль'):(short>0?'не хватает '+rub(short)+', это '+f2LesT(f2Les(short)):'сходится только в режиме минимальных трат'))+'</span></div>'
     +'<div class="glass fcard card3d kpi fk" style="--i:2"><div class="top"><span class="label">Капитал за период</span></div><div class="val"><span class="numeral-s '+(m.capD<0?'neg':'pos')+'">'+(m.capD>0?'+':'')+rubN(m.capD)+'</span><span class="small u">₽</span></div><span class="small d">'+(m.fut?'период начнётся '+ddmm(P.a):'получено '+rub(m.dIn)+' − оплачено '+rub(m.dOut))+'</span></div>'
-    +'<div class="glass fcard card3d kpi fk" style="--i:3"><div class="top"><span class="label">'+(m.isCur?'На себя сегодня':'На себя в день')+'</span></div><div class="val"><span class="numeral-s" data-cnt="'+Math.max(0,Math.round(m.isCur?m.today:m.perDay))+'">0</span><span class="small u">₽</span></div><span class="small d'+(m.today<0?' crit':'')+'">'+(m.today<0?'перерасход '+rub(-m.today)+' · ':'')+(m.rs&&m.rs.today>0?'из запаса '+rub(m.rs.today)+' · ':'')+(m.isCur?rub(m.perDay)+' в день до '+ddmm(P.b):'по плану периода')+(m.normal?'':' · минимум')+'</span>'+(m.isCur&&f2ResTxt(m)?'<span class="small d f2rs">'+f2ResTxt(m)+'</span>':'')+f2SavH(m)+'</div></section>'
+    +'<div class="glass fcard card3d kpi fk" style="--i:3"><div class="top"><span class="label">'+(m.isCur?'На себя сегодня':'На себя в день')+'</span></div><div class="val"><span class="numeral-s" data-cnt="'+Math.max(0,Math.round(m.isCur?m.today:m.perDay))+'">0</span><span class="small u">₽</span></div><span class="small d'+(m.today<0?' crit':'')+'">'+(m.today<0?'перерасход '+rub(-m.today)+' · ':'')+(m.rs&&m.rs.today>0?'из запаса '+rub(m.rs.today)+' · ':'')+(m.isCur?rub(m.perDay)+' в день до '+ddmm(P.b):'по плану периода')+(m.normal?'':' · минимум')+'</span>'+(m.isCur&&f2ResTxt(m)?'<span class="small d f2rs">'+f2ResTxt(m)+'</span>':'')+(m.isCur&&m.rs&&m.rs.need>0?'<button class="btn sm f2rtop" data-x="rtop">Добрать до минимума из запаса: '+rub(m.rs.need)+'</button>':'')+f2SavH(m)+'</div></section>'
     +'<section class="glass fcard card3d span12 f2jsec" style="--i:4"><div class="f2jw"><div class="fhd"><div><span class="label">Каждая запись, как в банке</span><h3>Операции</h3></div><div class="fhr"><button class="btn sm" data-x="jimp">Сверка с банком</button></div></div>'+f2JH()+'</div></section>'
     +'<section class="glass fcard card3d span6" style="--i:5"><div class="fhd"><div><span class="label">По очереди</span><h3>Финансовые цели</h3></div><div class="fhr"><button class="btn sm" data-x="gnew">+ Цель</button></div></div>'+f2GoalsH(m)+'</section>'
     +'<section class="glass fcard card3d span6" style="--i:6"><div class="fhd"><div><span class="label">Собственные и заёмные средства</span><h3>Счета</h3></div><div class="fhr"><button class="btn sm" data-fx="tr">Перевод</button><button class="btn sm" data-fx="acc">+ Счёт</button></div></div>'+f2AccH(m)+'</section>'
@@ -3820,20 +3831,23 @@ function incSetForm(){var st=fset();fForm({title:'Зарплата, ученик
     {k:'salary',type:'number',label:'Зарплата в месяц, ₽',unit:'₽ в месяц',step:1000,value:st.salary},
     {k:'avans',type:'number',label:'Аванс 25-го, примерно, ₽',unit:'₽ аванс',step:1000,value:st.avans||Math.round((+st.salary||0)/2)},
     {k:'lessonPct',type:'number',label:'Сколько занятий состоится, %',unit:'% от расписания',value:st.lessonPct||70},
-    {k:'persMonth',type:'number',label:'На себя в месяц, обычный режим, ₽',unit:'₽ в месяц',step:500,value:st.persMonth||46500},
-    {k:'persRes',type:'number',label:'Запас на непредвиденное в период, ₽',unit:'₽ запас',step:500,value:st.persRes!=null?st.persRes:6000},
+    {k:'persMonth',type:'number',label:'На себя в месяц, обычный режим, ₽',unit:'₽ в месяц',step:500,value:f2PM(f2Per(todayKey()))},
+    {k:'persRes',type:'number',label:'Запас на экстренное в период, ₽',unit:'₽ запас',step:500,value:st.persRes!=null?st.persRes:6000},
     {k:'persMin',type:'number',label:'Минимум на себя в день, ₽',unit:'₽ в день минимум',step:50,value:st.persMin||500},
     {k:'tripCost',type:'number',label:'Поездка в офис, ₽',unit:'₽ за поездку',step:10,value:st.tripCost},
     {k:'salAcc',type:'select',value:incDef(salAcc()),opts:accOptsInc().map(function(o){return [o[0],'Счёт для зарплаты: '+o[1]]})},
     {k:'incAcc',type:'select',value:incDef(incAcc()),opts:accOptsInc().map(function(o){return [o[0],'Счёт для репетиторства: '+o[1]]})}],
-  save:function(r){fSetSave({salAcc:r.salAcc||salAcc(),incAcc:r.incAcc||incAcc(),salary:+r.salary||0,avans:+r.avans||0,lessonPct:Math.max(1,Math.min(100,+r.lessonPct||70)),persMonth:+r.persMonth||0,persRes:Math.max(0,+r.persRes||0),persMin:+r.persMin||0,tripCost:+r.tripCost||0});toast('Сохранено');}});}
+  save:function(r){fSetSave({salAcc:r.salAcc||salAcc(),incAcc:r.incAcc||incAcc(),salary:+r.salary||0,avans:+r.avans||0,lessonPct:Math.max(1,Math.min(100,+r.lessonPct||70)),persMonth:+r.persMonth||0,persHist:(function(){var H=Object.assign({},st.persHist||{}),c=f2Per(todayKey()),b0=f2Per(F2RD);if(H[b0.nm]==null)H[b0.nm]=+st.persMonth||46500;if(+r.persMonth!==f2PM(c))H[c.nm]=+r.persMonth||0;return H;})(),persRes:Math.max(0,+r.persRes||0),persMin:+r.persMin||0,tripCost:+r.tripCost||0});toast('Сохранено');}});}
 function expForm(){fForm({title:'Расход',text:'Трата вне плана. Плановые статьи отмечай кнопкой «Оплачено» в строке.',fields:[{k:'sum',type:'number',label:'Сумма, ₽',unit:'₽',step:10},
     {k:'grp',type:'select',value:'pers',opts:[['pers','На себя (личное вне плана)'],['work','Группа: Работа'],['biz','Группа: Бизнес'],['tutor','Группа: Репетиторство'],['home','Группа: Дом'],['gift','Группа: Подарки на праздники'],['loan','Дал в долг'],['adv','Предоплата: должны мне услугу']]},
-    {k:'who',label:'Кому',show:'grp=loan'},{k:'payee',label:'Кому заплатил вперёд',show:'grp=adv'}].concat(f2DueFields(null,false,'grp=loan'),f2DueFields(null,false,'grp=adv',true).map(function(f){return Object.assign({},f,{k:f.k+'2',show:f.show&&f.show.replace('dm=','dm2=')})}),[{k:'note',label:'Комментарий'},{k:'acc',type:'select',value:f2ExpAcc(),opts:accOpts()},{k:'d',type:'date',label:'Когда',value:todayKey()}]),ok:'Записать',
-  check:function(r){if(!r.sum)return 'Впиши сумму';if(r.grp==='loan'&&!r.who)return 'Напиши, кому дал в долг';if(r.grp==='adv'&&!r.payee)return 'Напиши, кому заплатил вперёд';},
+    {k:'who',label:'Кому',show:'grp=loan'},{k:'payee',label:'Кому заплатил вперёд',show:'grp=adv'}].concat(f2DueFields(null,false,'grp=loan'),f2DueFields(null,false,'grp=adv',true).map(function(f){return Object.assign({},f,{k:f.k+'2',show:f.show&&f.show.replace('dm=','dm2=')})}),[{k:'res',type:'check',label:'Экстренно, из запаса',show:'grp=pers'},{k:'note',label:'Комментарий'},{k:'acc',type:'select',value:f2ExpAcc(),opts:accOpts()},{k:'d',type:'date',label:'Когда',value:todayKey()}]),ok:'Записать',
+  check:function(r){if(!r.sum)return 'Впиши сумму';if(r.grp==='pers'&&r.res&&!r.note)return 'Напиши в комментарии, на что берёшь из запаса';if(r.grp==='loan'&&!r.who)return 'Напиши, кому дал в долг';if(r.grp==='adv'&&!r.payee)return 'Напиши, кому заплатил вперёд';},
   save:function(r){var d=r.d||todayKey();if(r.acc&&r.acc!==fset().expAcc)fSetSave({expAcc:r.acc});if(r.grp==='loan'){var L=Object.assign({id:fid('l'),loan:'lent',who:r.who,sum:+r.sum,d:d,note:r.note||'',acc:r.acc,created:Date.now()},f2DueVal(r));fSave('inc',L);fOpAdd({d:d,kind:'exp',grp:'loan',src:'loan',loan:L.id,title:'Дал в долг · '+r.who,note:r.note,sum:+r.sum,acc:r.acc});toast('Долг: '+r.who+' · '+rub(+r.sum));return;}
     if(r.grp==='adv'){var A=Object.assign({id:fid('l'),loan:'lent',adv:true,who:r.payee,sum:+r.sum,d:d,note:r.note||'',acc:r.acc,created:Date.now()},f2DueVal({dm:r.dm2,due:r.due2,dp:r.dp2}));fSave('inc',A);fOpAdd({d:d,kind:'exp',grp:'loan',src:'loan',loan:A.id,title:f2LTitle('lentadv',r.payee),note:r.note,sum:+r.sum,acc:r.acc});toast('Дебиторская задолженность: '+r.payee+' · '+rub(+r.sum));return;}
     var plain=function(){fOpAdd({d:d,kind:'exp',grp:r.grp,note:r.note,title:r.note,sum:+r.sum,acc:r.acc});toast('Записано: −'+rub(+r.sum));};
+    if(r.grp==='pers'&&r.res){var rs=f2Plan(0).rs,lf=Math.max(0,rs.left),v=+r.sum,tk=Math.min(v,lf);
+      if(!lf){ask({title:'Запас пуст',text:'В этом периоде запас уже весь взят. Трата разделится на оставшиеся дни.',ok:'Записать так'}).then(function(y){if(y)plain();});return;}
+      ask({title:'Взять из запаса?',text:'Было '+rub(lf)+', станет '+rub(lf-tk)+'.'+(v>tk?' Остальные '+rub(v-tk)+' разделятся на оставшиеся дни.':'')+' На что: '+r.note+'.',ok:'Взять из запаса'}).then(function(y){if(!y)return;fOpAdd({d:d,kind:'exp',grp:'pers',res:true,note:r.note,title:r.note,sum:v,acc:r.acc});toast('Из запаса: −'+rub(tk));});return;}
     var hit=r.note?f2Items().filter(function(it){return f2NameHit(it.title,r.note)})[0]:null;if(!hit){plain();return;}
     ask({title:'Это статья плана «'+hit.title+'»?',text:'Если да, запишу как оплату этой статьи, и в «на себя» она не попадёт.',ok:'Да, оплата статьи',cancel:'Нет, обычный расход'}).then(function(yes){if(!yes){plain();return;}
       var P=f2Per(d),oc=f2Occ(hit,P).filter(function(o){return !o.paid})[0];
@@ -3886,6 +3900,7 @@ $('#fin').addEventListener('click',function(e){if(e.target.closest('[data-fx],[d
   if(x==='gback'){var gb=S.fin.item[b.dataset.gid||f.id];if(gb&&gb.item0){var base=Object.assign({},gb.item0,{title:gb.title,updated:Date.now()});if(gb.item0.sum!=null&&gb.item0.sum!=='')base.sum=+gb.sum||0;fSave('item',base);delete f2open[k];toast('«'+gb.title+'» снова в плане');}return;}
   if(x==='greopen'){var gr=S.fin.item[b.dataset.gid];if(gr)fSave('item',Object.assign({},gr,{done:false,updated:Date.now()}));return;}
   if(x==='plan'&&b.dataset.gid&&!row){var g0=S.fin.item[b.dataset.gid];if(g0){var I0=f2GoalInfo(g0);fSave('item',Object.assign({},g0,{inPlan:true,monthly:+g0.monthly||Math.round(Math.min(Math.max(m.surplus,0)||I0.left,I0.perm?I0.target:I0.left)),updated:Date.now()}));toast('«'+g0.title+'» в плане периода');}return;}
+  if(x==='rtop'){var mR=f2Plan(0),nd=mR.rs.need;if(!(nd>0))return;ask({title:'Добрать до минимума?',text:'Из запаса возьмём '+rub(nd)+(mR.rs.needPd>=mR.minD?', чтобы до '+ddmm(mR.P.b)+' было по '+rub(mR.minD)+' в день.':'. Это всё, что осталось в запасе: до '+ddmm(mR.P.b)+' будет по '+rub(mR.rs.needPd)+' в день.')+' В запасе останется '+rub(mR.rs.left-nd)+'.',ok:'Взять из запаса'}).then(function(y){if(!y)return;var T=Object.assign({},fset().resTop||{}),nm=mR.P.nm;T[nm]=(T[nm]||[]).concat([{d:todayKey(),sum:nd,ts:Date.now()}]);fSetSave({resTop:T});toast('Из запаса: +'+rub(nd)+' к дневной сумме');renderAll();});return;}
   if(x==='incset'){incSetForm();return;}if(x==='day'){dayForm();return;}if(x==='exp'){expForm();return;}if(x==='tutgot'){incNowForm();return;}
   if(f.ty==='sal'||f.ty==='g'||f.ty==='n'){var src=(f.ty==='sal'?m.sal:f.ty==='g'?m.grp:m.incs).filter(function(r){return r.k===k})[0],inc=f.ty==='n'?S.fin.inc[f.id]:null;if(!src&&!inc)return;
     if(x==='got'&&src)f2GotForm(src,inc);
