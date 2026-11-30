@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="icon.png">
 <link id="sp-img" rel="apple-touch-startup-image" media="screen and (device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash-dark.png">
 
-<script>window.APP_VER='1795983129';(function(){var r=document.documentElement;try{if(Date.now()-(+sessionStorage.getItem('kc-unl')||0)>300000)r.classList.add('lk-on');}catch(e){r.classList.add('lk-on');}})();(function(){var r=document.documentElement;r.setAttribute('data-calm','');try{var L=JSON.parse(localStorage.getItem('kc-look')||'null');if(L)['font','bg','pat','date','hov','fly','xhov','open','ico'].forEach(function(k){if(typeof L[k]==='string'&&/^[a-z0-9]{1,12}$/.test(L[k]))r.setAttribute('data-'+k,L[k]);});}catch(e){}})()</script>
+<script>window.APP_VER='1796014718';(function(){var r=document.documentElement;try{if(Date.now()-(+sessionStorage.getItem('kc-unl')||0)>300000)r.classList.add('lk-on');}catch(e){r.classList.add('lk-on');}})();(function(){var r=document.documentElement;r.setAttribute('data-calm','');try{var L=JSON.parse(localStorage.getItem('kc-look')||'null');if(L)['font','bg','pat','date','hov','fly','xhov','open','ico'].forEach(function(k){if(typeof L[k]==='string'&&/^[a-z0-9]{1,12}$/.test(L[k]))r.setAttribute('data-'+k,L[k]);});}catch(e){}})()</script>
 <script>(function(){var r=document.documentElement,sa=navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone),(display-mode: fullscreen),(display-mode: minimal-ui)').matches)||/[#&]k=/.test(location.hash)||/[?&]splash/.test(location.search);if(!sa)return;var pt=function(dt){var h=dt.getHours();return (h>=5&&h<17)?'light':'dark';},th=pt(new Date());try{var man=localStorage.getItem('kc-theme'),at=+localStorage.getItem('kc-theme-at')||0;if((man==='light'||man==='dark')&&at&&pt(new Date(at))===th)th=man;}catch(e){}if(!r.getAttribute('data-theme'))r.setAttribute('data-theme',th);r.classList.add('sp-on');var li=document.getElementById('sp-img');if(li)li.setAttribute('href','splash-'+th+'.png');})()</script>
 <style>:root.lk-on body>*:not(#lock):not(#splash):not(.scene):not(script):not(svg){visibility:hidden!important}:root.sp-on .shell,:root.sp-on .scene,:root.sp-on .bottomrail{visibility:hidden!important}:root.sp-on{background:#090b12}:root.sp-on[data-theme="light"]{background:#eef0f5}</style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Onest:wght@400;500;600;700&family=Nunito:wght@400;500;600;700;800&display=swap">
@@ -3445,7 +3445,7 @@ function f2ParseStmt(L){var T=L.join('\n'),r={bank:'',from:'',to:'',ops:[],bal:n
       if(f2Num(m[5])>0)r.ops.push({d:f2Dk(m[1]),sum:f2Num(m[5]),dir:m[4]?'out':'in',desc:dd.replace(/\s+/g,' ').trim()});}}
   r.ids=f2StmtIds(L,r.bank);return r;}
 function f2StmtIds(L,bank){var T=L.join('\n'),o={},m,re;
-  if(bank==='tb'){L.forEach(function(x){var q=/^\d\d\.\d\d\.\d{4}\s+\d\d\.\d\d\.\d{4}\s.*₽.*\s(\d{4})$/.exec(x);if(q)o['*'+q[1]]=1;});re=/договор[а-я]*\s*(?:№|N|номер)?\s*:?\s*(\d{7,})/gi;while((m=re.exec(T)))o['d'+m[1]]=1;}
+  if(bank==='tb'){var h0=-1;L.forEach(function(x,i){var q=/^\d\d\.\d\d\.\d{4}\s+\d\d\.\d\d\.\d{4}\s.*₽.*\s(\d{4})$/.exec(x);if(q){o['*'+q[1]]=1;if(h0<0)h0=i;}});var TH=L.slice(0,h0<0?L.length:h0).filter(function(x){return !/перевод|погашени|пополнени/i.test(x)}).join('\n');re=/договор[а-я]*\s*(?:№|N|номер)?\s*:?\s*(\d{7,})/gi;while((m=re.exec(TH)))o['d'+m[1]]=1;}
   else if(bank==='sb'){re=/\*{2,}\s?(\d{4})/g;while((m=re.exec(T)))o['*'+m[1]]=1;}
   else{re=/\b(?:408|423|455)\d{14}(\d{3})\b/g;while((m=re.exec(T)))o['s'+m[0].slice(-4)]=1;}
   return Object.keys(o);}
@@ -3965,7 +3965,8 @@ function f2SvCheck(a,st){if(st.bad||!st.bank)return {err:'Не узнал фор
   var warn='';if(!(a.ids||[]).length&&st.cr&&a.type!=='credit')warn='Похоже на выписку кредитной карты, а счёт дебетовый. Проверь, что файл тот.';
   return {ok:true,warn:warn};}
 function f2SvLast(a){var c=a.cov||[];return c.length?c[c.length-1][1]:''}
-function f2ImpStart(){var d=$('#fdlg'),vw=$('#fdlgv'),A0=fAccs().filter(function(a){return !a.closed&&!a.deleted}),A=A0.filter(function(a){return f2AccBank(a)}),NB=A0.filter(function(a){return !f2AccBank(a)});
+function f2IdsFix(){var st=fset();if(st.idsFix1)return;fAccs().forEach(function(a){var ids=a.ids||[],k=ids.filter(function(q){return !/^d/.test(q)});if(k.length!==ids.length)fSave('acc',Object.assign({},a,{ids:k}));});fSetSave({idsFix1:1});}
+function f2ImpStart(){try{f2IdsFix()}catch(e){console.warn(e)}var d=$('#fdlg'),vw=$('#fdlgv'),A0=fAccs().filter(function(a){return !a.closed&&!a.deleted}),A=A0.filter(function(a){return f2AccBank(a)}),NB=A0.filter(function(a){return !f2AccBank(a)});
   var rows=A.map(function(a){var bk=f2AccBank(a),fl=F2SV[a.id]||[],e=F2SE[a.id],last=f2SvLast(a);
     var h='<div class="f2sv'+(fl.length?' has':'')+(e&&e.err?' bad':'')+'" data-svacc="'+a.id+'"><div class="f2svh"><b>'+esc(a.title)+'</b><span class="small">'+(bk?F2BN[bk]:'выписки этого банка пока не читаю')+(last?' · сверено по '+ddmm(last):'')+'</span></div>';
     fl.forEach(function(st,i){h+='<div class="f2svf"><span>✓ '+(st.from?ddmm(st.from)+'–'+ddmm(st.to):esc(st.name||'выписка'))+' · '+st.ops.length+' '+plural(st.ops.length,'операция','операции','операций')+'</span><button class="x2" data-svdel="'+a.id+'|'+i+'" title="Убрать файл">×</button></div>';});
