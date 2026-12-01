@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="icon.png">
 <link id="sp-img" rel="apple-touch-startup-image" media="screen and (device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash-dark.png">
 
-<script>window.APP_VER='1796075788';(function(){var r=document.documentElement;try{if(Date.now()-(+sessionStorage.getItem('kc-unl')||0)>300000)r.classList.add('lk-on');}catch(e){r.classList.add('lk-on');}})();(function(){var r=document.documentElement;r.setAttribute('data-calm','');try{var L=JSON.parse(localStorage.getItem('kc-look')||'null');if(L)['font','bg','pat','date','hov','fly','xhov','open','ico'].forEach(function(k){if(typeof L[k]==='string'&&/^[a-z0-9]{1,12}$/.test(L[k]))r.setAttribute('data-'+k,L[k]);});}catch(e){}})()</script>
+<script>window.APP_VER='1796158553';(function(){var r=document.documentElement;try{if(Date.now()-(+sessionStorage.getItem('kc-unl')||0)>300000)r.classList.add('lk-on');}catch(e){r.classList.add('lk-on');}})();(function(){var r=document.documentElement;r.setAttribute('data-calm','');try{var L=JSON.parse(localStorage.getItem('kc-look')||'null');if(L)['font','bg','pat','date','hov','fly','xhov','open','ico'].forEach(function(k){if(typeof L[k]==='string'&&/^[a-z0-9]{1,12}$/.test(L[k]))r.setAttribute('data-'+k,L[k]);});}catch(e){}})()</script>
 <script>(function(){var r=document.documentElement,sa=navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone),(display-mode: fullscreen),(display-mode: minimal-ui)').matches)||/[#&]k=/.test(location.hash)||/[?&]splash/.test(location.search);if(!sa)return;var pt=function(dt){var h=dt.getHours();return (h>=5&&h<17)?'light':'dark';},th=pt(new Date());try{var man=localStorage.getItem('kc-theme'),at=+localStorage.getItem('kc-theme-at')||0;if((man==='light'||man==='dark')&&at&&pt(new Date(at))===th)th=man;}catch(e){}if(!r.getAttribute('data-theme'))r.setAttribute('data-theme',th);r.classList.add('sp-on');var li=document.getElementById('sp-img');if(li)li.setAttribute('href','splash-'+th+'.png');})()</script>
 <style>:root.lk-on body>*:not(#lock):not(#splash):not(.scene):not(script):not(svg){visibility:hidden!important}:root.sp-on .shell,:root.sp-on .scene,:root.sp-on .bottomrail{visibility:hidden!important}:root.sp-on{background:#090b12}:root.sp-on[data-theme="light"]{background:#eef0f5}</style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Onest:wght@400;500;600;700&family=Nunito:wght@400;500;600;700;800&display=swap">
@@ -2357,7 +2357,8 @@ function covAdd(cov,f,t){var L=(cov||[]).concat([[f,t]]).sort(function(x,y){retu
 function tripAcc(){var it=fItems('',true).filter(function(i){var A=i.acc&&S.fin.acc[i.acc];return +i.perTrip>0&&A&&!A.deleted&&!A.closed})[0];return it?it.acc:mainAcc()}
 
 /* ---------- balances and capital ---------- */
-function accBal(a){var v=accBal0(a);if(f2IntR(a)){var x=f2IntSum(a,'');if(x>0)v=Math.round((v-x)*100)/100;}return v;}
+/* v166: долг по карте — ровно как в банке; набежавшие проценты банк добавит сам при выписке, они идут в план отдельно */
+function accBal(a){return accBal0(a);}
 /* v154: запись входит в остаток, если сделана после сверки И её дата позже дня, по который банк уже всё учёл (balD) */
 function snapIn(a,ts,d){return (+ts||0)>(a.asOf||0)&&!(a.balD&&d&&d<=a.balD)}
 function snapK(a){var ak=key(new Date(a.asOf||0));return a.balD&&a.balD>ak?a.balD:ak}
@@ -3069,7 +3070,7 @@ var F2C={v:null,m:null},f2off=0;
 function f2PerOff(off){var P=f2Per(todayKey()),g=0;while(off>0&&g<24){P=f2Per(addK(P.b,1));off--;g++;}while(off<0&&g<24){P=f2Per(addK(P.a,-1));off++;g++;}return P;}
 function f2IntR(a){return a&&a.type==='credit'&&a.graceOff&&+a.rate>0?(+a.rate)/100/365:0}
 function f2IntPend(a){return a&&a.type==='credit'?(+a.intPend||0)+f2IntSum(a,''):0}
-function f2Free(a,b){var lim=+a.limit||0,d=Math.max(0,-b);return Math.max(0,lim-Math.max(0,d-f2IntPend(a)))}
+function f2Free(a,b){var lim=+a.limit||0,d=Math.max(0,-b);return Math.max(0,lim-d)}
 function f2IntSum(a,k0){var r=f2IntR(a);if(!r||!a.asOf)return 0;var ak=snapK(a),t=todayKey(),main=mainAcc(),v0=accBal0(a),ch=[],sum=0;if(!k0||k0<ak)k0=ak;
   fOps().forEach(function(o){if(o.base||!snapIn(a,o.ts,o.d)||o.kind==='goal'||!o.d)return;var dv=0;if(o.kind==='tr'){if(o.from===a.id)dv-=+o.sum||0;if(o.to===a.id)dv+=+o.sum||0;}else if((o.acc||main)===a.id)dv=o.kind==='inc'?(+o.sum||0):-(+o.sum||0);if(dv)ch.push([o.d,dv]);});
   if(a.id===tripAcc()){var tc0=+fset().tripCost||0;if(tc0)Object.keys(S.visits||{}).forEach(function(d){if(S.visits[d]&&d>ak&&d<=t)ch.push([d,-tc0]);});}
@@ -3140,7 +3141,7 @@ function f2Fc(mm,t,F){var T1=addK(t,1),P=mm.P,add=function(d,v,lab,tt){if(!v)ret
   mm.rows.forEach(function(r){r.oc.forEach(function(o){if(!o.paid)add(o.d,-(o.sum-(o.part||0)),'pay',r.it.title+(o.d?'':' (без даты — считаю на завтра)'))});if(r.tr&&r.tr.fut&&+r.it.perTrip)trips(P.a>t?P.a:t,P.b).forEach(function(d){add(d&&d.d?d.d:d,-(+r.it.perTrip),'','Проезд · офис')});});
   mm.gp.forEach(function(r){if(!r.done)add(P.a,-r.sum,'pay',r.title||'Цель')});
   if(mm.isCur&&mm.tut.due)add(T1,mm.tut.due,'','Ученики · ждём оплату');
-  if(mm.int&&mm.int.daily){for(var ji=(P.a>T1?P.a:T1);ji<=P.b;ji=addK(ji,1))add(ji,-mm.int.daily,'','Проценты по кредитке');}
+  if(mm.isCur&&mm.int&&mm.int.acc)add(T1,-mm.int.acc,'','Проценты: набежало с последней сверки (банк спишет при выписке)');if(mm.int&&mm.int.daily){for(var ji=(P.a>T1?P.a:T1);ji<=P.b;ji=addK(ji,1))add(ji,-mm.int.daily,'','Проценты по кредитке');}
   if(mm.isCur){if(mm.today>0)add(T1,-mm.today,'','На себя');for(var j=T1;j<=P.b;j=addK(j,1))add(j,-mm.perDay,'','На себя');}
   else{var pd=mm.persPlan/mm.days;for(var q=P.a;q<=P.b;q=addK(q,1))add(q,-pd,'','На себя');}}
 function f2SeriesR(a,b,offMax){var t=todayKey(),AD=f2ActD(),N=f2Net(),out=[],k,v;
@@ -4050,7 +4051,7 @@ function f2DiffH(x,TRX,cur){var a=x.a,cr=x.cr,D=x.st.bal.d,res=x.res,A=x.A,delta
   var msS=0;res.miss.forEach(function(e){if(e.d>D||!inB(e))return;msS+=e.t==='in'?e.sum:e.t==='out'?-e.sum:(e.o&&e.o.from===A?-e.sum:e.sum);});
   var fxS=0;res.fix.forEach(function(z){if(z.what==='s'&&inB(z.e))fxS+=(z.e.sum-z.b.sum)*(z.b.dir==='in'?1:-1);});
   var trS=0;if(A===tripAcc()){var ak=snapK(a),tc=+fset().tripCost||0;Object.keys(S.visits||{}).forEach(function(v){if(S.visits[v]&&v>ak&&v<=D)trS-=tc;});}
-  var inS=cr?-f2IntSum(a,''):0,ltS=0,ak0=key(new Date(a.asOf||0)),mn=mainAcc();if(a.asOf&&!a.balD){fOps().forEach(function(o){if(o.base||o.kind==='goal'||!o.d||o.d>=ak0||!snapIn(a,o.ts,o.d))return;if(o.kind==='tr'){if(o.from===A)ltS-=+o.sum||0;if(o.to===A)ltS+=+o.sum||0;}else if((o.acc||mn)===A)ltS+=o.kind==='inc'?(+o.sum||0):-(+o.sum||0);});}
+  var inS=0,ltS=0,ak0=key(new Date(a.asOf||0)),mn=mainAcc();if(a.asOf&&!a.balD){fOps().forEach(function(o){if(o.base||o.kind==='goal'||!o.d||o.d>=ak0||!snapIn(a,o.ts,o.d))return;if(o.kind==='tr'){if(o.from===A)ltS-=+o.sum||0;if(o.to===A)ltS+=+o.sum||0;}else if((o.acc||mn)===A)ltS+=o.kind==='inc'?(+o.sum||0):-(+o.sum||0);});}
   var unk=delta-nwS-msS-fxS-trS-inS-ltS;
   var L=function(t,v,why){if(Math.abs(v)>=1)P.push('<div class="f2difr"><span>'+t+(why?' <em>'+why+'</em>':'')+'</span><b>'+rub(Math.abs(Math.round(v)))+'</b></div>');};
   L('Операции из выписки, которых нет в дашборде',nwS,'добавятся после «Применить»');L('Мои записи, которых нет в банке',msS,'реши в блоке выше');L('Суммы отличаются',fxS,'поправятся по банку');
